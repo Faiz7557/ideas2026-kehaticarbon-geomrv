@@ -20,7 +20,9 @@ def main() -> int:
         print("SUPABASE_URL and SUPABASE_SERVICE_KEY must be set", file=sys.stderr)
         return 2
     files = sorted(p for p in OUT.rglob("*") if p.is_file() and p.suffix in TYPES)
-    with httpx.Client(timeout=300, headers={"Authorization": f"Bearer {key}", "x-upsert": "true", "cache-control": "max-age=3600"}) as c:
+    # New Supabase secret keys (sb_secret_...) go in the apikey header; legacy service_role JWTs as Bearer.
+    auth = {"apikey": key} if key.startswith("sb_") else {"Authorization": f"Bearer {key}", "apikey": key}
+    with httpx.Client(timeout=300, headers={**auth, "x-upsert": "true", "cache-control": "max-age=3600"}) as c:
         for p in files:
             rel = p.relative_to(OUT).as_posix()
             r = c.post(f"{url}/storage/v1/object/cogs/{rel}", content=p.read_bytes(), headers={"Content-Type": TYPES[p.suffix]})
