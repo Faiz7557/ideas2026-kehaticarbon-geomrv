@@ -102,15 +102,15 @@ function ShellInner({ me, lang, children }: { me: Me; lang: Lang; children: Reac
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
-      <aside className="hidden border-r border-line bg-panel-2 md:sticky md:top-0 md:flex md:h-dvh md:flex-col">
+      <aside className="hidden border-r border-line bg-chrome md:sticky md:top-0 md:flex md:h-dvh md:flex-col">
         <div className="px-5 pb-3 pt-5">
-          <div className="text-[15px] font-[650] text-ink">KehatiCarbon GeoMRV</div>
-          <div className="text-[12px] leading-4 text-ink-3">{t("Pengeboran rendah karbon", "Low-carbon drilling")}</div>
+          <div className="text-[15px] font-[650] text-chrome-ink">KehatiCarbon GeoMRV</div>
+          <div className="text-[12px] leading-4 text-ink-2">{t("Pengeboran rendah karbon", "Low-carbon drilling")}</div>
         </div>
         <nav aria-label={t("Navigasi utama", "Main navigation")} className="flex-1 space-y-4 overflow-y-auto px-3 py-2">
           {GROUPS.map((g) => (
             <div key={g.id}>
-              <div className="px-3 pb-1 text-[12px] font-medium leading-4 text-ink-3">{t(g.id, g.en)}</div>
+              <div className="px-3 pb-1 text-[12px] font-medium leading-4 text-ink-2">{t(g.id, g.en)}</div>
               <div className="space-y-0.5">{g.items.map(link)}</div>
             </div>
           ))}
@@ -119,10 +119,10 @@ function ShellInner({ me, lang, children }: { me: Me; lang: Lang; children: Reac
         <div className="space-y-3 border-t border-line p-4">
           <div>
             <div className="text-[14px] font-semibold text-ink">{me.display_name}</div>
-            <div className="text-[12px] leading-4 text-ink-3">{t(me.title_id, me.title_en)}</div>
+            <div className="text-[12px] leading-4 text-ink-2">{t(me.title_id, me.title_en)}</div>
           </div>
           {me.is_demo && (
-            <label className="block text-[12px] font-medium text-ink-3">
+            <label className="block text-[12px] font-medium text-ink-2">
               {t("Ganti peran (demo)", "Switch role (demo)")}
               <select
                 value={me.role}
@@ -146,7 +146,7 @@ function ShellInner({ me, lang, children }: { me: Me; lang: Lang; children: Reac
               <Languages aria-hidden size={15} /> {lang === "id" ? "EN" : "ID"}
             </button>
             <span className="inline-flex h-7 items-center rounded-full bg-rail px-2.5 font-mono text-[12px] text-ink-2" title={t("Area uji aktif", "Active test area")}>AOI bjn</span>
-            <button type="button" onClick={logout} aria-label={t("Keluar", "Sign out")} className="ml-auto grid size-10 place-items-center rounded-[10px] text-ink-3 hover:bg-rail">
+            <button type="button" onClick={logout} aria-label={t("Keluar", "Sign out")} className="ml-auto grid size-10 place-items-center rounded-[10px] text-ink-2 hover:bg-rail">
               <LogOut aria-hidden size={16} />
             </button>
           </div>

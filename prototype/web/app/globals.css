@@ -12,6 +12,8 @@
   --ok: #1e7f4c; --ok-soft: #e2f2e9; --ok-ink: #155e38;
   --verified: #0b6f64; --verified-soft: #ddf1ee;
   --idle: #6b6e76; --idle-soft: #eeece8;
+  /* Kontur frame (spec 2026-12-01-nuansa-kontur): green lives in the frame only, never in data. */
+  --chrome: #eef3ee; --chrome-ink: #1d5c3c; --chrome-line: rgb(29 92 60 / 0.10);
   --opt-0: #5a5d63; --opt-a: #4b3fc1; --opt-b: #0e8a9a; --opt-c: #a14a8c;
   --shadow: 0 1px 2px rgb(24 26 28 / 0.05);
   --shadow-float: 0 12px 32px -12px rgb(24 26 28 / 0.28);
@@ -46,6 +48,9 @@
   --color-verified-soft: var(--verified-soft);
   --color-idle: var(--idle);
   --color-idle-soft: var(--idle-soft);
+  --color-chrome: var(--chrome);
+  --color-chrome-ink: var(--chrome-ink);
+  --color-chrome-line: var(--chrome-line);
   --font-sans: var(--font-jakarta);
   --font-mono: var(--font-jetbrains);
   --radius-card: 14px;
