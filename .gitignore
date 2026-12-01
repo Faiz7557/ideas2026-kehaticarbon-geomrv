@@ -4,3 +4,10 @@ __pycache__/
 *.pyc
 ~$*
 .claude/
+
+# Reference project from another competition, kept local only
+caliber-final/
+
+# Prototype agent definitions are part of the build plan
+!/prototype/.claude/
+/prototype/.claude/settings.local.json
