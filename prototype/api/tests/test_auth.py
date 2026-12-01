@@ -65,3 +65,25 @@ def test_healthz_checks_db(client):
     r = client.get("/v1/healthz")
     assert r.status_code == 200
     assert r.json()["db"] is True
+
+
+def test_guest_login_disabled_by_default(client):
+    assert client.post("/v1/auth/guest", json={"role": "perencana"}).status_code == 403
+
+
+def test_guest_login_when_open_never_admin(seeded_db, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    monkeypatch.setenv("DATABASE_URL", seeded_db)
+    monkeypatch.setenv("JWT_SECRET", "test-secret-0123456789abcdef0123456789")
+    monkeypatch.setenv("COOKIE_SECURE", "false")
+    monkeypatch.setenv("DEMO_OPEN", "true")
+    with TestClient(create_app()) as c:
+        r = c.post("/v1/auth/guest", json={"role": "manajer"})
+        assert r.status_code == 200 and r.json()["role"] == "manajer"
+        assert c.get("/v1/auth/me").json()["login"] == "laras@kehaticarbon.demo"
+        assert c.post("/v1/auth/guest", json={"role": "admin"}).status_code == 400
+        assert c.post("/v1/auth/switch", json={"role": "admin"}).status_code == 403
+        assert c.post("/v1/admin/reset-demo").status_code == 403

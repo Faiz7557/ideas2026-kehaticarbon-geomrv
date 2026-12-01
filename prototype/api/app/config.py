@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     session_hours: int = 8
     login_rate_per_min: int = 10
     db_disable_prepare: bool = False  # true behind Supabase's transaction pooler (port 6543)
+    demo_open: bool = False  # true on the public demo: password-less guest sign-in (never admin)
 
     @field_validator("database_url", "cors_origins")
     @classmethod

@@ -92,6 +92,9 @@ def switch(body: SwitchIn, response: Response, user: User = Depends(current_user
                        "Role switching is for demo accounts only.")
     if body.role not in ROLES:
         raise ApiError(400, "invalid_role", "Peran tidak dikenal.", "Unknown role.")
+    if body.role == "admin" and user.role != "admin":
+        raise ApiError(403, "forbidden", "Peran admin hanya lewat login dengan kata sandi.",
+                       "The admin role requires a password login.")
     row = db.fetch_one(
         f"SELECT {USER_COLUMNS} FROM app.app_user WHERE role = %s AND is_demo ORDER BY login LIMIT 1",
         (body.role,),
@@ -101,3 +104,24 @@ def switch(body: SwitchIn, response: Response, user: User = Depends(current_user
     target = user_from_row(row)
     _set_session(response, target)
     return target.public()
+
+
+GUEST_ROLES = ROLES - {"admin"}
+
+
+@router.post("/guest")
+def guest(body: SwitchIn, request: Request, response: Response) -> dict:
+    """Password-less demo sign-in for public visitors (DEMO_OPEN=true). Never grants admin."""
+    if not get_settings().demo_open:
+        raise ApiError(403, "forbidden", "Masuk tamu tidak diaktifkan.", "Guest sign-in is disabled.")
+    if body.role not in GUEST_ROLES:
+        raise ApiError(400, "invalid_role", "Peran tamu tidak dikenal.", "Unknown guest role.")
+    row = db.fetch_one(
+        f"SELECT {USER_COLUMNS} FROM app.app_user WHERE role = %s AND is_demo ORDER BY login LIMIT 1",
+        (body.role,),
+    )
+    if row is None:
+        raise ApiError(404, "not_found", "Akun demo untuk peran ini tidak ada.", "No demo account for this role.")
+    user = user_from_row(row)
+    _set_session(response, user)
+    return user.public()
