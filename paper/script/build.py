@@ -11,7 +11,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
@@ -92,10 +92,10 @@ def border(el_parent, tag, edges):
     el_parent.append(box)
 
 
-def ieee_table(doc, n, spec):
+def ieee_table(doc, label, spec):
     """IEEE style: 'TABEL I' + small-caps title above, rules only at top/header/bottom, no vertical lines."""
     cap = doc.add_paragraph()
-    add_runs(cap, f"TABEL {ROMAN[n]}", size=10)
+    add_runs(cap, f"TABEL {label}", size=10)
     fmt(cap, align=WD_ALIGN_PARAGRAPH.CENTER, before=6, after=0, indent=False, line=1.0, keep=True)
     ttl = doc.add_paragraph()
     add_runs(ttl, spec["title"], size=10, small_caps=True)
@@ -128,6 +128,11 @@ def ieee_table(doc, n, spec):
                 border(cell._tc.get_or_add_tcPr(), "w:tcBorders", {"bottom": 4})
             p = cell.paragraphs[0]
             add_runs(p, val, size=8, bold=(r in bold_rows))
+            mark = p._p.get_or_add_pPr().get_or_add_rPr() if hasattr(p._p.get_or_add_pPr(), "get_or_add_rPr") else None
+            if mark is None:  # paragraph-mark size sets the height of an empty cell (template default is 12 pt)
+                mark = OxmlElement("w:rPr"); p._p.get_or_add_pPr().append(mark)
+            for tag in ("w:sz", "w:szCs"):
+                e = OxmlElement(tag); e.set(qn("w:val"), "16"); mark.append(e)
             align = WD_ALIGN_PARAGRAPH.CENTER if (r == 0 or c in center) else WD_ALIGN_PARAGRAPH.LEFT
             fmt(p, align=align, after=0, indent=False, line=1.0, keep=(r == 0 or len(rows) <= 6))  # long tables may continue; header repeats
     p = doc.add_paragraph()
@@ -157,10 +162,61 @@ def build_docx():
             p._p.getparent().remove(p._p)
     aff3._p.getparent().remove(aff3._p)
 
+    render_blocks(doc, content.BODY)
+
+    fmt(add_runs(doc.add_paragraph(), "DAFTAR PUSTAKA", bold=True), align=WD_ALIGN_PARAGRAPH.LEFT,
+        before=6, after=3, indent=False, keep=True)
+    for ref in references.REFS:
+        p = doc.add_paragraph()
+        add_runs(p, ref)
+        fmt(p, align=WD_ALIGN_PARAGRAPH.LEFT, after=0, indent=False, line=1.0)
+        p.paragraph_format.left_indent = Cm(1)
+        p.paragraph_format.first_line_indent = Cm(-1)
+
+    render_blocks(doc, content.APPENDIX, prefix="A.")
+
+    # Keep body text clear of the letterhead art at the page bottom (it lives in the header).
+    # Margins stay 2.5 cm as the guidebook requires; a tall footer stops body text above the logos.
+    # Page number at the bottom left (organiser's rule).
+    sec = doc.sections[0]
+    for ft in (sec.footer, sec.first_page_footer, sec.even_page_footer):
+        fp = ft.paragraphs[0] if ft.paragraphs else ft.add_paragraph()
+        clear(fp)
+        fp.paragraph_format.space_before = Cm(PAGE_NO_DROP)
+        fp.paragraph_format.space_after = Pt(0)
+        fp.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        page_field(fp)
+
+    OUT_DOCX.parent.mkdir(exist_ok=True)
+    doc.save(OUT_DOCX)
+
+
+PAGE_NO_DROP = 2.2  # cm from footer top; keeps the number (and body text) above the logo band
+
+
+def page_field(par):
+    """Insert a Word PAGE field."""
+    def fld(kind):
+        r = par.add_run()
+        r.font.name, r.font.size = FONT, Pt(11)
+        e = OxmlElement("w:fldChar"); e.set(qn("w:fldCharType"), kind); r._r.append(e)
+        return r
+    fld("begin")
+    r = par.add_run(); r.font.name, r.font.size = FONT, Pt(11)
+    it = OxmlElement("w:instrText"); it.set(qn("xml:space"), "preserve"); it.text = " PAGE "; r._r.append(it)
+    fld("separate")
+    r = par.add_run("1"); r.font.name, r.font.size = FONT, Pt(11)
+    fld("end")
+
+
+def render_blocks(doc, blocks, prefix=""):
+    """Body: TABEL I, II... and Gambar 1, 2...; appendix (prefix 'A.'): TABEL A.1 and Gambar A.1."""
     n_tab = n_fig = 0
-    for block in content.BODY:
+    for block in blocks:
         kind = block[0]
-        if kind == "h1":
+        if kind == "pagebreak":
+            doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+        elif kind == "h1":
             fmt(add_runs(doc.add_paragraph(), block[1], bold=True), align=WD_ALIGN_PARAGRAPH.LEFT,
                 before=6, after=3, indent=False, keep=True)
         elif kind == "h2":
@@ -180,31 +236,11 @@ def build_docx():
             p.add_run().add_picture(str(figures.OUT / block[1]), width=Cm(block[2]))
             fmt(p, align=WD_ALIGN_PARAGRAPH.CENTER, before=4, after=0, indent=False, line=1.0, keep=True)
             cap = doc.add_paragraph()
-            add_runs(cap, f"**Gambar {n_fig}.** " + block[3], size=10)
+            add_runs(cap, f"**Gambar {prefix}{n_fig}.** " + block[3], size=10)
             fmt(cap, align=WD_ALIGN_PARAGRAPH.JUSTIFY, before=3, after=6, indent=False, line=1.0)
         elif kind == "table":
-            ieee_table(doc, n_tab, block[1])
+            ieee_table(doc, f"{prefix}{n_tab + 1}" if prefix else ROMAN[n_tab], block[1])
             n_tab += 1
-
-    fmt(add_runs(doc.add_paragraph(), "DAFTAR PUSTAKA", bold=True), align=WD_ALIGN_PARAGRAPH.LEFT,
-        before=6, after=3, indent=False, keep=True)
-    for ref in references.REFS:
-        p = doc.add_paragraph()
-        add_runs(p, ref)
-        fmt(p, align=WD_ALIGN_PARAGRAPH.LEFT, after=0, indent=False, line=1.0)
-        p.paragraph_format.left_indent = Cm(1)
-        p.paragraph_format.first_line_indent = Cm(-1)
-
-    # Keep body text clear of the letterhead art at the page bottom (it lives in the header).
-    # Margins stay 2.5 cm as the guidebook requires; a tall footer stops body text above the logos.
-    sec = doc.sections[0]
-    for ft in (sec.footer, sec.first_page_footer, sec.even_page_footer):
-        fp = ft.paragraphs[0] if ft.paragraphs else ft.add_paragraph()
-        fp.paragraph_format.space_before = Cm(2.2)
-        fp.paragraph_format.space_after = Pt(0)
-
-    OUT_DOCX.parent.mkdir(exist_ok=True)
-    doc.save(OUT_DOCX)
 
 
 def to_pdf():
@@ -221,9 +257,13 @@ def render(dirpath):
     import pymupdf
     d = pymupdf.open(OUT_PDF)
     dirpath.mkdir(parents=True, exist_ok=True)
+    body = None
     for i, page in enumerate(d):
         page.get_pixmap(dpi=110).save(dirpath / f"p{i + 1:02d}.png")
-    return d.page_count
+        if body is None and "DAFTAR PUSTAKA" in page.get_text():
+            first = min((b for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()), key=lambda b: b[1])[4]
+            body = i if first.startswith("DAFTAR PUSTAKA") else i + 1   # last page carrying body text
+    return d.page_count, body
 
 
 def main():
@@ -233,12 +273,13 @@ def main():
     checks.run()
     build_docx()
     to_pdf()
-    pages = render(render_dir)
+    pages, body = render(render_dir)
     for f in (OUT_DOCX, OUT_PDF):
         shutil.copy2(f, ROOT / f.name)
-    print(f"built {OUT_PDF.name}: {pages} pages; page PNGs in {render_dir}")
-    if pages > 10:
-        print("WARNING: guidebook limit is 10 pages")
+    print(f"built {OUT_PDF.name}: {pages} pages total; body ends on page {body} "
+          f"(references and appendix excluded from the limit); page PNGs in {render_dir}")
+    if body > 10:
+        print("WARNING: body exceeds the 10-page limit")
 
 
 if __name__ == "__main__":

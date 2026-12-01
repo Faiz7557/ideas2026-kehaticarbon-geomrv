@@ -213,10 +213,65 @@ def fig_tornado():
     plt.close(fig)
 
 
+# ---------------------------------------------------------------------------
+# Gambar 3: implementation Gantt. Months counted from Dec 2026 (= 0).
+# ---------------------------------------------------------------------------
+GANTT = [  # phase header: (title, None, None, colour); activity: (None, label, start month, end month)
+    ("Fase 0  ·  Retrospektif (data publik)", None, None, "#2F6F62"),
+    (None, "Uji Smart Siting + Ledger: Banyugeni-001, pad Sukowati", 0, 4),
+    (None, "Ukur ulang tinggi pohon Kehati; minta data izin resmi", 1, 4),
+    ("Fase 1  ·  Pilot Zona 11 darat", None, None, "#B7791F"),
+    (None, "Pasang 60 plot SNI 7724 dan survei drone", 4, 8),
+    (None, "Latih model dan uji gerbang validasi", 6, 10),
+    (None, "Smart Siting pada 5–10 sumur baru", 8, 13),
+    (None, "Uji Footprint Watch pada poligon PPKH/KKPR", 7, 13),
+    ("Fase 2  ·  Integrasi PHE", None, None, "#2B6CB0"),
+    (None, "Integrasi ke perencanaan sumur; SOP", 13, 19),
+    (None, "Ajukan CIP/UIIA; pelatihan regional", 15, 25),
+    (None, "Replikasi ke regional berhutan", 19, 25),
+    ("Fase 3  ·  Kesiapan offset", None, None, "#6B46C1"),
+    (None, "Registrasi restorasi sukarela dan verifikasi", 25, 37),
+]
+MILESTONES = [(4, "TRL 4"), (13, "TRL 6"), (25, "TRL 7"), (37, "TRL 8")]
+
+
+def fig_gantt():
+    fig, ax = plt.subplots(figsize=(6.5, 2.7), dpi=300)
+    n = len(GANTT)
+    color = INK
+    for i, (phase, lab, s, e) in enumerate(GANTT):
+        y = n - 1 - i
+        if phase:
+            color = e
+            ax.text(-0.6, y, phase, ha="right", va="center", fontsize=6.9, fontweight="bold", color=color)
+            continue
+        ax.text(-0.6, y, lab, ha="right", va="center", fontsize=6.5, color=INK)
+        ax.barh(y, e - s, left=s, height=0.55, color=color, alpha=0.85, edgecolor="white", lw=0.5)
+    for m, lab in MILESTONES:
+        ax.plot(m, n - 0.35, marker="D", ms=4.2, color=INK, clip_on=False, zorder=5)
+        ax.text(m, n + 0.25, lab, ha="center", va="bottom", fontsize=6.4, color=INK, fontweight="bold")
+        ax.axvline(m, color=LINE, lw=0.5, ls=(0, (2, 2)), zorder=0)
+    ticks = [0, 4, 7, 13, 19, 25, 31, 37]
+    names = ["Des 26", "Apr 27", "Jul 27", "Jan 28", "Jul 28", "Jan 29", "Jul 29", "Jan 30"]
+    ax.set_xticks(ticks, names, fontsize=6.4, color=MUTED)
+    ax.set_xlim(0, 37)
+    ax.set_ylim(-0.6, n + 0.9)
+    ax.set_yticks([])
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color(LINE)
+    ax.tick_params(axis="x", length=2, colors=MUTED)
+    fig.subplots_adjust(left=0.43, right=0.98, top=0.95, bottom=0.08)
+    assert_no_overlap(fig)
+    fig.savefig(OUT / "fig03_gantt.png", bbox_inches="tight", pad_inches=0.02)
+    plt.close(fig)
+
+
 def build():
     OUT.mkdir(exist_ok=True)
     fig_arsitektur()
     fig_tornado()
+    fig_gantt()
 
 
 if __name__ == "__main__":
