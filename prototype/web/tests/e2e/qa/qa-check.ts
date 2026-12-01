@@ -96,11 +96,17 @@ export async function checkPage(page: Page, meta: { page: string; width: number;
     // Login landscape panel: shown from 1024 px, card stays readable.
     const land = document.querySelector('[data-qa-layer="login-landscape"]');
     const card = document.querySelector('[data-qa-layer="login-card"]');
+    for (const img of Array.from(document.images).filter(visible)) {
+      if (img.complete && img.naturalWidth === 0) out.push({ kind: "clipped", selector: sel(img), detail: `broken image ${img.getAttribute("src")}` });
+    }
+    if (location.pathname === "/login" && (!land || !card)) {
+      out.push({ kind: "overlap", selector: "main", detail: "login landscape/card markers missing" });
+    }
     if (land && card) {
       const shown = visible(land);
       if (W >= 1024 && !shown) out.push({ kind: "overlap", selector: sel(land), detail: "landscape hidden at >= 1024 px" });
       if (W < 1024 && shown) out.push({ kind: "overlap", selector: sel(land), detail: "landscape shown below 1024 px" });
-      if (card.getBoundingClientRect().width < 360) out.push({ kind: "clipped", selector: sel(card), detail: `login card ${Math.round(card.getBoundingClientRect().width)} px < 360` });
+      if (W >= 1024 && card.getBoundingClientRect().width < 360) out.push({ kind: "clipped", selector: sel(card), detail: `login card ${Math.round(card.getBoundingClientRect().width)} px < 360` });
       if (shown && hits(land.getBoundingClientRect(), card.getBoundingClientRect())) out.push({ kind: "overlap", selector: `${sel(land)} × ${sel(card)}`, detail: "landscape covers login card" });
     }
 

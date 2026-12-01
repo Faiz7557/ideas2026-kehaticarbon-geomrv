@@ -19,6 +19,14 @@ describe("kontur assets", () => {
     expect(svg).not.toMatch(/fill="(?!none)/);
   });
 
+  test("image has no black nodata streaks", async () => {
+    const sharp = (await import("sharp")).default;
+    const { data, info } = await sharp(dir + "s2-bjn.webp").removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let black = 0;
+    for (let i = 0; i < data.length; i += 3) if (data[i] + data[i + 1] + data[i + 2] < 24) black++;
+    expect(black / (info.width * info.height)).toBeLessThan(0.0005);
+  });
+
   test("meta names its public sources", () => {
     const meta = JSON.parse(readFileSync(dir + "meta.json", "utf8"));
     expect(meta.sources).toEqual(["Copernicus Sentinel-2", "Copernicus DEM GLO-30"]);

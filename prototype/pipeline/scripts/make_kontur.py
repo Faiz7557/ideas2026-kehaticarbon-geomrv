@@ -21,13 +21,20 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import rasterio  # noqa: E402
 from PIL import Image  # noqa: E402
+from rasterio.fill import fillnodata  # noqa: E402
 from rasterio.warp import transform_bounds  # noqa: E402
 from rasterio.windows import Window, bounds as window_bounds  # noqa: E402
 
 
 def true_colour(s2: np.ndarray) -> np.ndarray:
-    """Bands B02,B03,B04,... -> uint8 RGB with the same stretch as kcpipe/export.py."""
-    rgb = np.stack([s2[2], s2[1], s2[0]], axis=-1)
+    """Bands B02,B03,B04,... -> uint8 RGB with the same stretch as kcpipe/export.py.
+    Nodata (cloud-masked river edges) is filled from neighbours so it does not show as black streaks."""
+    bands = []
+    for b in (s2[2], s2[1], s2[0]):
+        b = b.astype("float32")
+        ok = np.isfinite(b)
+        bands.append(fillnodata(np.where(ok, b, 0), mask=ok.astype("uint8"), max_search_distance=40) if not ok.all() else b)
+    rgb = np.stack(bands, axis=-1)
     return np.nan_to_num(np.clip(rgb / 0.3 * 255, 0, 255)).astype("uint8")
 
 
