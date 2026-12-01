@@ -22,3 +22,5 @@ Format: tanggal · keputusan · alasan · tugas terdampak.
 | 2026-12-01 | ESA CCI Biomass v6 dibaca per jendela via `/vsicurl/` (HTTP range ke CEDA), tanpa mengunduh tile penuh | Menghemat ±200 MB; tidak perlu akun | 1.4 |
 | 2026-12-01 | `fetch` S1: band `vv`/`vh` dideklarasikan lewat `stac_cfg` | odc-stac tidak mengenali alias `vh` dari metadata koleksi | 1.1 |
 | 2026-12-01 | Pipeline memakai `odc-stac` (pilihan **[bebas]** TRD §3) dan `pyyaml` untuk `config/aoi.yaml` | TRD §3 membebaskan odc-stac/stackstac; `aoi.yaml` butuh parser YAML | 0.1, 1.1 |
+| 2026-12-01 | Router `aoi/layers/params/zones/targets` digabung di `api/app/routers/data.py`; `tasks` + `activity` di `routers/proposals.py` | Endpoint kecil dan berbagi helper; jumlah file tetap ≤ 300 baris | 2.1, 2.4 |
+| 2026-12-01 | **Gerbang G2 (lokal)**: run T-01 di browser (worker + simpan API), proposal A disetujui berantai Lahan → HSSE → Manajer → sumur `T-01-A` `planned`. Uji Playwright (`map.spec.ts`, `demo-path.spec.ts`) dipindah ke M5 bersama E2E produksi | Belum ada produksi; uji manual lokal mencakup jalur yang sama | 2.2, 5.x |

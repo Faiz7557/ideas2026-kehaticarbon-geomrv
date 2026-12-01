@@ -10,7 +10,7 @@ import {
 import { api, type Me, type Role } from "@/lib/api";
 import type { Lang } from "@/lib/format";
 import { LANG_COOKIE } from "@/lib/i18n";
-import { LangProvider, useT } from "./lang";
+import { LangProvider, MeProvider, useT } from "./lang";
 
 interface NavItem { href: string; id: string; en: string; icon: LucideIcon }
 interface NavGroup { id: string; en: string; items: NavItem[] }
@@ -49,7 +49,9 @@ const ROLE_LABEL: Record<Role, [string, string]> = {
 export function Shell({ me, lang, children }: { me: Me; lang: Lang; children: React.ReactNode }) {
   return (
     <LangProvider lang={lang}>
-      <ShellInner me={me} lang={lang}>{children}</ShellInner>
+      <MeProvider me={me}>
+        <ShellInner me={me} lang={lang}>{children}</ShellInner>
+      </MeProvider>
     </LangProvider>
   );
 }
