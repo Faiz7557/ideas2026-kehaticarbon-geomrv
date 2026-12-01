@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +15,12 @@ class Settings(BaseSettings):
     cors_origins: str = ""
     session_hours: int = 8
     login_rate_per_min: int = 10
+
+    @field_validator("database_url", "cors_origins")
+    @classmethod
+    def _strip_pasted_punctuation(cls, v: str) -> str:
+        """Values pasted from prose often carry a trailing period or space (e.g. 'sslmode=require.')."""
+        return v.strip().rstrip(".").strip()
 
     @property
     def cors_list(self) -> list[str]:
