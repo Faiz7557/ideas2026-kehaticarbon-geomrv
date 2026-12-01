@@ -25,13 +25,21 @@
 | 5 | `/economics` | 1366, 1920 | 4 | Kartu grafik meregang 166 px di bawah grafik | `xl:self-start` | Lulus |
 | 6 | `/trust` | semua | 6 | Register parameter menampilkan faktor emisi solar sebagai "0,00 tCO2/L" (nilai 0,00268 dibulatkan ke 2 desimal); bilangan bulat tampil ",00" | `paramDigits()` di `lib/format.ts`: bilangan bulat tanpa desimal, faktor < 0,1 dengan 2 angka penting ("0,0027") | Lulus |
 | 7 | `/login` | 1024–1920 | 2 | (baru) Gambar lanskap dialihkan ke `/login` oleh gerbang `proxy.ts` | `kontur/` dikecualikan dari matcher proxy | Lulus |
+| 8 | `/siting`, `/baseline` | 1280 (jendela Windows dengan scrollbar) | 1 | Legenda peta menyentuh tombol zoom (review akhir) | Legenda `/siting` turun ke bawah zoom; lebar legenda dibatasi `calc(100% - 4.5rem)` | Lulus |
+| 9 | `/siting/runs` | 375 | 1 | Tombol zoom peta tergambar di atas navigasi bawah HP, menutupi "Lainnya" | Navigasi bawah `z-20` | Lulus |
 
 Tidak ada temuan struktural yang perlu keputusan pemilik (`tests/e2e/qa/known.json` kosong).
 
 ## Bukti
 - Sebelum: `docs/screenshots/sebelum/` (kode `origin/main` 1 Des, build lokal + API produksi), `report.json` 62 temuan.
-- Sesudah: `docs/screenshots/sesudah/` (produksi setelah deploy), `report.json`.
+- Sesudah: `docs/screenshots/sesudah/` (`next start` lokal dari kode `main` terbaru + API produksi, `QA_STRICT=1`), `report.json` = 0 temuan. Ulangi terhadap URL produksi setelah Vercel men-deploy commit ini.
 - Lighthouse Accessibility: lihat bagian di bawah.
 
 ## Lighthouse Accessibility
-(diisi setelah deploy)
+Lighthouse 12, Edge headless, sesi tamu perencana, build lokal kode `main` terbaru:
+
+| Halaman | Skor |
+|---|---|
+| `/siting` | 96 |
+| `/ledger/[id]` | 100 |
+| `/economics` | 100 |
