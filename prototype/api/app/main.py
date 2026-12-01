@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import db
 from app.config import get_settings
 from app.errors import install_handlers
-from app.routers import auth, data, evidence, health, proposals, siting, wells
+from app.routers import ai, alerts, auth, data, evidence, health, proposals, restoration, siting, wells
 
 log = logging.getLogger("kc.api")
 
@@ -53,7 +53,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(auth.router)
-    for r in (data.router, siting.router, proposals.router, wells.router, evidence.router):
+    for r in (data.router, siting.router, proposals.router, wells.router, evidence.router, alerts.router, restoration.router, ai.router):
         app.include_router(r)
     return app
 

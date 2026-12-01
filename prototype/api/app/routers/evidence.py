@@ -104,3 +104,63 @@ def reset_demo(_: User = require_role("admin")) -> dict:
     from app.config import get_settings
 
     return mod.seed_demo_state(get_settings().database_url, reset=True)
+
+
+CSV_COLS = ["rank", "label", "area_total_ha", "area_forest_ha", "area_lsd_ha", "co2_loss_t", "well_debt_t", "cost_rp", "dist_to_target_m", "provenance"]
+
+
+@router.get("/export/siting/{run_id}.geojson")
+def export_geojson(run_id: str, _: User = Depends(current_user)):
+    from fastapi.responses import JSONResponse
+
+    from app.routers.siting import load_run
+
+    run = load_run(run_id)
+    if run is None:
+        raise ApiError(404, "not_found", "Run siting tidak ditemukan.", "Siting run not found.")
+    feats = []
+    for o in run["options"]:
+        props = {k: o[k] for k in CSV_COLS if k in o} | {"provenance": "estimasi", "target_id": run["target_id"]}
+        feats.append({"type": "Feature", "geometry": o["pad"], "properties": props | {"part": "pad"}})
+        if o["road"]:
+            feats.append({"type": "Feature", "geometry": o["road"], "properties": props | {"part": "road"}})
+    return JSONResponse({"type": "FeatureCollection", "features": feats},
+                        headers={"Content-Disposition": f'attachment; filename="siting-{run_id}.geojson"'})
+
+
+@router.get("/export/siting/{run_id}.csv")
+def export_csv(run_id: str, _: User = Depends(current_user)):
+    import csv
+    import io
+
+    from fastapi.responses import Response
+
+    from app.routers.siting import load_run
+
+    run = load_run(run_id)
+    if run is None:
+        raise ApiError(404, "not_found", "Run siting tidak ditemukan.", "Siting run not found.")
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(CSV_COLS)
+    for o in run["options"]:
+        w.writerow([o.get(k, "estimasi") if k != "provenance" else "estimasi" for k in CSV_COLS])
+    return Response(buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="siting-{run_id}.csv"'})
+
+
+@router.get("/export/ledger.csv")
+def export_ledger(user: User = Depends(current_user)):
+    import csv
+    import io
+
+    from fastapi.responses import Response
+
+    from app.routers.wells import list_wells
+
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    cols = ["name", "aoi_id", "status", "land_t", "diesel_t", "removals_t", "total_t", "payback_yr", "provenance"]
+    w.writerow(cols)
+    for row in list_wells(user)["wells"]:
+        w.writerow([row[c] for c in cols])
+    return Response(buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="ledger.csv"'})

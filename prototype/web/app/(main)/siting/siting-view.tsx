@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { GeoMap, type MapFeature } from "@/components/map";
 import { Legend } from "@/components/map/legend";
 import { useLang, useMe, useT } from "@/components/ui/lang";
+import { AiBrief } from "@/components/ui/ai-brief";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { api, ApiError } from "@/lib/api";
@@ -191,6 +192,7 @@ export function SitingView({ initialRunId }: { initialRunId?: string }) {
           ))}
         </section>
       </div>
+      {run?.run_id && <div className="mt-4"><AiBrief endpoint="/v1/ai/siting-brief" body={{ run_id: run.run_id }} /></div>}
       {run && params && <div className="mt-4"><MathPanel run={run} params={params} carbonRpT={carbon} /></div>}
     </>
   );

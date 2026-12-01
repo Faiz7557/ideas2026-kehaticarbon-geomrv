@@ -3,6 +3,7 @@
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useEffect, useRef, useState } from "react";
 import { useLang, useT } from "@/components/ui/lang";
+import { AiBrief } from "@/components/ui/ai-brief";
 import { PageHeader } from "@/components/ui/page-header";
 import { Provenance, type ProvenanceKind } from "@/components/ui/provenance";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -57,6 +58,7 @@ export function EconomicsPage() {
           <button key={k} role="tab" aria-selected={preset === k} onClick={() => setPreset(k)} className={`rounded-[8px] px-3 py-1.5 ${preset === k ? "bg-ink text-white" : "text-ink-2"}`}>{t(...PRESET_NAME[k])}</button>
         ))}
       </div>
+      <div className="mb-4"><AiBrief endpoint="/v1/ai/memo" body={p ? { preset, params: Object.fromEntries(Object.entries(p).filter(([k]) => k in LABEL)) } : null} /></div>
       {note?.note_id && <p className="mb-3 rounded-[10px] bg-plan-soft px-3 py-2 text-[13px] text-plan-ink">{t(note.note_id, note.note_en)}</p>}
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label={t("Nilai kas per sumur", "Cash value per well")} value={r ? formatRp(r.cash_per_well_rp, lang) : "…"} tag="asumsi" meaning={t("PNBP + rehabilitasi dihindari", "Avoided PNBP + rehabilitation")} />
