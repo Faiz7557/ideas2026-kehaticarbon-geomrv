@@ -183,7 +183,7 @@ export function SitingView({ initialRunId }: { initialRunId?: string }) {
               <button key={k} type="button" onClick={() => setShowLayer(k)} aria-pressed={showLayer === k} className={`rounded-[8px] px-2.5 py-1.5 ${showLayer === k ? "bg-ink text-white" : "text-ink-2 hover:bg-rail"}`}>{t(id, en)}</button>
             ))}
           </div>
-          <div className="absolute left-3 top-16 hidden w-64 sm:block"><Legend /></div>
+          <div className="absolute left-3 top-[4.75rem] hidden w-64 max-w-[calc(100%-4.5rem)] sm:block"><Legend /></div>
         </section>
 
         <section aria-label={t("Opsi lokasi", "Site options")} className="space-y-3">

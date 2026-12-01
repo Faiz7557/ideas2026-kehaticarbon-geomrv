@@ -67,7 +67,7 @@ export function BaselinePage() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="relative h-[560px] overflow-hidden rounded-[14px] border border-line">
           <GeoMap bbox={bbox} raster={raster ? { url: raster.url, opacity: 0.8 } : null} zones={zones} onPick={pick} />
-          <div className="absolute left-3 top-3 hidden w-64 sm:block"><Legend /></div>
+          <div className="absolute left-3 top-3 hidden w-64 max-w-[calc(100%-4.5rem)] sm:block"><Legend /></div>
         </div>
         <aside className="rounded-[14px] border border-line bg-panel p-4 text-[13px]">
           <h2 className="font-semibold text-ink">{t("Inspektor piksel", "Pixel inspector")}</h2>
