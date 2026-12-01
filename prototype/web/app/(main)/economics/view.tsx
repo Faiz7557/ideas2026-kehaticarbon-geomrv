@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useEffect, useRef, useState } from "react";
 import { useLang, useT } from "@/components/ui/lang";
 import { AiBrief } from "@/components/ui/ai-brief";
@@ -79,9 +79,9 @@ export function EconomicsPage() {
             );
           })}
         </section>
-        <section className="rounded-[14px] border border-line bg-panel p-4">
+        <section className="rounded-[14px] border border-line bg-panel p-4 xl:self-start">
           <h2 className="text-[15px] font-semibold text-ink">{t("Sensitivitas NPV kas (miliar Rp)", "Cash NPV sensitivity (Rp billion)")}</h2>
-          <p className="mb-2 text-[12px] text-ink-3">{t("Satu parameter digeser ke batas bawah/atas, lainnya tetap di kasus terpilih (Gambar 2 paper).", "One parameter at its low/high bound, others held (paper Figure 2).")}</p>
+          <p className="mb-2 text-[12px] text-ink-3">{t("Satu parameter digeser ke batas bawah/atas, lainnya tetap di kasus terpilih (Gambar 2 paper). Garis hitam = kasus terpilih; garis merah putus = NPV 0.", "One parameter at its low/high bound, others held (paper Figure 2). Black line = selected case; dashed red line = NPV 0.")}</p>
           <div className="h-80">
             <ResponsiveContainer>
               <BarChart data={bars} layout="vertical" margin={{ left: 24, right: 16 }} barCategoryGap={8}>
@@ -93,6 +93,7 @@ export function EconomicsPage() {
                 <ReferenceLine x={0} stroke="#C8372D" strokeDasharray="3 3" />
                 <Bar dataKey="low" name={t("Batas bawah", "Low bound")} fill="#D9822B" />
                 <Bar dataKey="high" name={t("Batas atas", "High bound")} fill="#2E6FB0" />
+                <Legend verticalAlign="top" height={28} iconType="square" wrapperStyle={{ fontSize: 12 }} />
               </BarChart>
             </ResponsiveContainer>
           </div>
