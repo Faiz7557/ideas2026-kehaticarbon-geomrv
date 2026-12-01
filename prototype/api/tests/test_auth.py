@@ -1,35 +1,11 @@
-import importlib.util
-from pathlib import Path
-
 import pytest
-from fastapi.testclient import TestClient
 
-PASSWORD = "demo-pass-for-tests"
-SEED = Path(__file__).resolve().parents[2] / "db" / "seed" / "020_demo_users.py"
-
-
-def _load_seed():
-    spec = importlib.util.spec_from_file_location("seed_demo_users", SEED)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-@pytest.fixture(scope="session")
-def seeded_db(db_url):
-    _load_seed().seed_demo_users(db_url, PASSWORD)
-    return db_url
+from tests.conftest import PASSWORD
 
 
 @pytest.fixture
-def client(seeded_db, monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", seeded_db)
-    monkeypatch.setenv("JWT_SECRET", "test-secret-0123456789abcdef0123456789")
-    monkeypatch.setenv("COOKIE_SECURE", "false")
-    from app.main import create_app
-
-    with TestClient(create_app()) as c:
-        yield c
+def client(app_client):
+    return app_client
 
 
 def _login(client, login="raka@kehaticarbon.demo", password=PASSWORD):

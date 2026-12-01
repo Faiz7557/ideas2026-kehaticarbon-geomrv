@@ -17,7 +17,7 @@ def test_restoration_wajib_cannot_be_verified(db_url):
     with psycopg.connect(db_url) as conn:
         conn.execute(
             "insert into ref.aoi(id, name, geom, scenario, note) values "
-            "('tst', 'Test', ST_MakeEnvelope(111.0, -7.1, 111.1, -7.0, 4326), 'lsd_jawa', 'test')"
+            "('tst', 'Test', ST_MakeEnvelope(111.0, -7.1, 111.1, -7.0, 4326), 'lsd_jawa', 'test') ON CONFLICT DO NOTHING"
         )
         with pytest.raises(psycopg.errors.CheckViolation):
             conn.execute(

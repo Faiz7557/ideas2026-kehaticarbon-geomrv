@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 class ApiError(Exception):
     def __init__(self, status: int, code: str, message_id: str, message_en: str):
         self.status, self.code, self.message_id, self.message_en = status, code, message_id, message_en
+        self.extra: dict = {}
 
 
 def error_body(code: str, message_id: str, message_en: str) -> dict:
@@ -22,7 +23,9 @@ FORBIDDEN = ("forbidden", "Peran Anda tidak diizinkan melakukan ini.", "Your rol
 def install_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError):
-        return JSONResponse(error_body(exc.code, exc.message_id, exc.message_en), status_code=exc.status)
+        body = error_body(exc.code, exc.message_id, exc.message_en)
+        body["error"].update(exc.extra)
+        return JSONResponse(body, status_code=exc.status)
 
     @app.exception_handler(RequestValidationError)
     async def _validation(_: Request, exc: RequestValidationError):
