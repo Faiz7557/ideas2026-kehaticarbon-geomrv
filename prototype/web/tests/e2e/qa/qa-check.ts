@@ -86,6 +86,16 @@ export async function checkPage(page: Page, meta: { page: string; width: number;
     for (let i = 0; i < layers.length; i++) {
       for (let j = i + 1; j < layers.length; j++) {
         if (layers[i].contains(layers[j]) || layers[j].contains(layers[i])) continue;
+        const nav = [layers[i], layers[j]].find((l) => l.getAttribute("data-qa-layer") === "bottom-nav");
+        if (nav) {
+          // Content may scroll under the fixed bottom nav, but the nav must stay on top.
+          const a = layers[i].getBoundingClientRect(), c = layers[j].getBoundingClientRect();
+          const x = (Math.max(a.left, c.left) + Math.min(a.right, c.right)) / 2, y = (Math.max(a.top, c.top) + Math.min(a.bottom, c.bottom)) / 2;
+          if (hits(a, c) && !nav.contains(document.elementFromPoint(x, y))) {
+            out.push({ kind: "overlap", selector: `${sel(layers[i])} × ${sel(layers[j])}`, detail: "control drawn above the bottom nav" });
+          }
+          continue;
+        }
         if (hits(layers[i].getBoundingClientRect(), layers[j].getBoundingClientRect())) {
           out.push({ kind: "overlap", selector: `${sel(layers[i])} × ${sel(layers[j])}`, detail: "overlay layers intersect" });
         }

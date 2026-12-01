@@ -155,7 +155,7 @@ function ShellInner({ me, lang, children }: { me: Me; lang: Lang; children: Reac
 
       <main className="min-w-0 px-4 pb-24 pt-5 md:px-8 md:pb-10 md:pt-7">{children}</main>
 
-      <nav aria-label={t("Navigasi bawah", "Bottom navigation")} className="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t border-line bg-panel md:hidden">
+      <nav data-qa-layer="bottom-nav" aria-label={t("Navigasi bawah", "Bottom navigation")} className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-panel md:hidden">
         {MOBILE.map((item) => (
           <Link
             key={item.id}
