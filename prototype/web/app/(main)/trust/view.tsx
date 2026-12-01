@@ -4,7 +4,7 @@ import { useLang, useT } from "@/components/ui/lang";
 import { PageHeader } from "@/components/ui/page-header";
 import { Provenance, type ProvenanceKind } from "@/components/ui/provenance";
 import { StatusChip } from "@/components/ui/status-chip";
-import { formatNum } from "@/lib/format";
+import { formatNum, paramDigits } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 
 interface Trust {
@@ -59,7 +59,7 @@ export function TrustPage() {
           <tbody>
             {data.parameters.map((p) => (
               <tr key={p.key} className="border-b border-line last:border-0">
-                <td className="p-2 text-ink">{t(p.label_id, p.label_en)}</td><td className="p-2 text-right">{formatNum(p.value, lang, 2)} {p.unit}</td>
+                <td className="p-2 text-ink">{t(p.label_id, p.label_en)}</td><td className="p-2 text-right">{formatNum(p.value, lang, paramDigits(p.value))} {p.unit}</td>
                 <td className="p-2"><Provenance kind={p.provenance} /></td><td className="p-2 text-ink-3">{p.source_ref}</td>
               </tr>
             ))}

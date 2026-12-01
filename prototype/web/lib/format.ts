@@ -34,6 +34,15 @@ export function formatNum(v: number, lang: Lang, digits?: number): string {
   return v < 0 && s.replace(/[0.,]/g, "") !== "" ? `${MINUS}${s}` : s;
 }
 
+/** Decimals for a parameter register value: whole numbers none, small factors two significant digits
+ *  (0.00268 -> "0,0027", not "0,00"), everything else two. */
+export function paramDigits(v: number): number {
+  const a = Math.abs(v);
+  if (Number.isInteger(v)) return 0;
+  if (a < 0.1) return Math.min(6, Math.ceil(-Math.log10(a)) + 1);
+  return 2;
+}
+
 /** Calendar days from `today` to an ISO date (YYYY-MM-DD); negative when past. */
 export function daysLeft(date: string, today: Date = new Date()): number {
   const [y, m, d] = date.slice(0, 10).split("-").map(Number);

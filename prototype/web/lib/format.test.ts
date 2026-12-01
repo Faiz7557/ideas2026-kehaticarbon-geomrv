@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysLeft, formatNum, formatRp } from "./format";
+import { daysLeft, formatNum, formatRp, paramDigits } from "./format";
 
 describe("formatRp", () => {
   it("formats Indonesian scale words", () => {
@@ -38,5 +38,18 @@ describe("daysLeft", () => {
     expect(daysLeft("2026-12-12", today)).toBe(5);
     expect(daysLeft("2026-12-07", today)).toBe(0);
     expect(daysLeft("2026-12-05", today)).toBe(-2);
+  });
+});
+
+describe("paramDigits", () => {
+  it("keeps small factors readable instead of rounding them to zero", () => {
+    expect(formatNum(0.00268, "id", paramDigits(0.00268))).toBe("0,0027");
+  });
+  it("drops decimals for whole numbers and keeps two otherwise", () => {
+    expect(paramDigits(150_000_000)).toBe(0);
+    expect(paramDigits(10)).toBe(0);
+    expect(paramDigits(5.5)).toBe(2);
+    expect(paramDigits(0.1)).toBe(2);
+    expect(paramDigits(0)).toBe(0);
   });
 });
