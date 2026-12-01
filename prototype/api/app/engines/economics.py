@@ -58,10 +58,10 @@ def compute(p: EconParams) -> EconResult:
 
 def tornado(base: EconParams, ranges: dict[str, tuple[float, float]]) -> list[TornadoBar]:
     """Cash NPV with one parameter at its low/high bound, others at base; widest bar first."""
-    bars = [
-        TornadoBar(key, compute(replace(base, **{key: lo})).npv_cash_rp, compute(replace(base, **{key: hi})).npv_cash_rp)
-        for key, (lo, hi) in ranges.items()
-    ]
+    def npv(key: str, value: float) -> float:
+        return compute(replace(base, **{key: value})).npv_cash_rp
+
+    bars = [TornadoBar(key, npv(key, lo), npv(key, hi)) for key, (lo, hi) in ranges.items()]
     return sorted(bars, key=lambda b: abs(b.high_npv_rp - b.low_npv_rp), reverse=True)
 
 
