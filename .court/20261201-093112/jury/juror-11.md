@@ -1,0 +1,4 @@
+VOTE: GUILTY
+REASON: The first thing a judge reads is a 13-word title that breaks the stated 12-word limit and opens with a conservation brand ("KehatiCarbon GeoMRV") rather than the drilling problem, so a stranger does not see in five seconds that this is a drilling paper; cutting one word costs minutes, and sending it as is invites both confusion and a format penalty.
+DECIDING FACT: The title "KehatiCarbon GeoMRV: GeoAI untuk Pengeboran Rendah Karbon dari Pemilihan Lokasi hingga Restorasi Lahan" (content.py line 14) is 13 words against the case file's "title max 12 words", and the defense rebutted the abstract-length charge but never answered the title charge.
+WOULD FLIP IF: The record showed the guidebook sets no 12-word title limit (the way the defense showed the abstract range came from the team's own inference), or the title were cut to 12 words or fewer before submission.

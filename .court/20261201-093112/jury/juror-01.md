@@ -1,0 +1,4 @@
+VOTE: GUILTY
+REASON: The pilot's numbers are priced on money the paper itself says will not exist in Java, so the 25% economics block falls apart as soon as a judge reads Section 5 next to Tabel V, and that can be fixed tonight.
+DECIDING FACT: Tabel V's Java pilot row ("Pilot, dasar", Rp98,3 juta per sumur, cash NPV −Rp0,18 M) is built from forest-area PNBP and rehabilitation, at a tariff AUDIT.md calls "belum terverifikasi". Yet Section 5 says that in Java "nilai kas berasal dari lahan pengganti LSD dan hari tunda yang dihindari". So the pilot has no sourced cash value at all, and it is still negative on the basis the paper uses.
+WOULD FLIP IF: The pilot row were restated on the LSD replacement-land basis the paper says applies in Java, or explicitly marked as having no cash value until Fase 0, so that every number in the economics block rests on a basis the paper itself accepts.

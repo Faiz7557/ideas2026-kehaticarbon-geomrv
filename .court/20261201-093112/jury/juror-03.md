@@ -1,0 +1,4 @@
+VOTE: GUILTY
+REASON: As a rival team I would be glad to see this go in unchanged, because the slips I would attack at the top-3 cut and in Q&A cost them almost nothing to fix tonight: a 13-word title, the "ke luar LSD" wording the defense itself admits is wrong, and a pilot row priced with forest PNBP that their own Section 5 says does not apply in Java.
+DECIDING FACT: case.md lists "title max 12 words" as a guidebook rule, the title "KehatiCarbon GeoMRV: GeoAI untuk Pengeboran Rendah Karbon dari Pemilihan Lokasi hingga Restorasi Lahan" has 13 words, and the defense rebutted only the abstract count and never answered the title.
+WOULD FLIP IF: the guidebook were shown to set no 12-word title limit, or the title were cut to 12 words, so the only remaining flaws were scoring judgment calls rather than a possible flat 10% format penalty.

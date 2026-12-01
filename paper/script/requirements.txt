@@ -1,0 +1,5 @@
+python-docx
+matplotlib
+pymupdf
+docx2pdf
+pillow

@@ -1,0 +1,4 @@
+VOTE: NOT GUILTY
+REASON: The prosecution carries the burden, and its only charge of certain failure, the 10% format penalty, rests on word limits it admits the guidebook does not state; everything else it proves is a disclosed weakness that costs points, not a reason the paper should not be sent.
+DECIDING FACT: The guidebook's format section sets paper size, margins, spacing, font and a 10-page maximum but no word limit for the title or abstract; the prosecution conceded "the guidebook text does not state these limits" and the defense traced "~250–350" to the team's own reading of a template placeholder.
+WOULD FLIP IF: The official template or another binding rule in the record showed a 12-word title cap or a 250-word abstract minimum, which would make the 13-word title or 212-word abstract trigger the "wrong format" penalty.

@@ -1,0 +1,92 @@
+{
+  "verdict": "GUILTY",
+  "guilty": 7,
+  "not_guilty": 5,
+  "no_vote": 0,
+  "jurors": [
+    {
+      "juror": "The Accountant",
+      "vote": "GUILTY",
+      "reason": "The pilot's numbers are priced on money the paper itself says will not exist in Java, so the 25% economics block falls apart as soon as a judge reads Section 5 next to Tabel V, and that can be fixed tonight.",
+      "fact": "Tabel V's Java pilot row (\"Pilot, dasar\", Rp98,3 juta per sumur, cash NPV \u00e2\u02c6\u2019Rp0,18 M) is built from forest-area PNBP and rehabilitation, at a tariff AUDIT.md calls \"belum terverifikasi\". Yet Section 5 says that in Java \"nilai kas berasal dari lahan pengganti LSD dan hari tunda yang dihindari\". So the pilot has no sourced cash value at all, and it is still negative on the basis the paper uses.",
+      "flip": "The pilot row were restated on the LSD replacement-land basis the paper says applies in Java, or explicitly marked as having no cash value until Fase 0, so that every number in the economics block rests on a basis the paper itself accepts."
+    },
+    {
+      "juror": "The First-Time Customer",
+      "vote": "GUILTY",
+      "reason": "Reading this cold, I stop believing the pitch at the point where the paper's own pilot contradicts its own rule, and that is a fix of a few lines that the team can make before 23:59, so sending it exactly as it stands is the wrong call.",
+      "fact": "The defense concedes that Tabel V's pilot row prices forest PNBP even though Section 5 says Java value \"berasal dari lahan pengganti LSD\", calling it \"a real inconsistency\", and it shows \"\u00e2\u02c6\u2019Rp0,18 M\" for the one site the paper actually proposes to pilot.",
+      "flip": "The Tabel V pilot row (and the conceded \"ke luar LSD\" wording error behind the \u00e2\u02c6\u201948% result) were corrected to match the paper's own Java/LSD logic before submission."
+    },
+    {
+      "juror": "The Competitor",
+      "vote": "GUILTY",
+      "reason": "As a rival team I would be glad to see this go in unchanged, because the slips I would attack at the top-3 cut and in Q&A cost them almost nothing to fix tonight: a 13-word title, the \"ke luar LSD\" wording the defense itself admits is wrong, and a pilot row priced with forest PNBP that their own Section 5 says does not apply in Java.",
+      "fact": "case.md lists \"title max 12 words\" as a guidebook rule, the title \"KehatiCarbon GeoMRV: GeoAI untuk Pengeboran Rendah Karbon dari Pemilihan Lokasi hingga Restorasi Lahan\" has 13 words, and the defense rebutted only the abstract count and never answered the title.",
+      "flip": "the guidebook were shown to set no 12-word title limit, or the title were cut to 12 words, so the only remaining flaws were scoring judgment calls rather than a possible flat 10% format penalty."
+    },
+    {
+      "juror": "The Retired Judge",
+      "vote": "NOT GUILTY",
+      "reason": "The prosecution carries the burden, and its only charge of certain failure, the 10% format penalty, rests on word limits it admits the guidebook does not state; everything else it proves is a disclosed weakness that costs points, not a reason the paper should not be sent.",
+      "fact": "The guidebook's format section sets paper size, margins, spacing, font and a 10-page maximum but no word limit for the title or abstract; the prosecution conceded \"the guidebook text does not state these limits\" and the defense traced \"~250\u00e2\u20ac\u201c350\" to the team's own reading of a template placeholder.",
+      "flip": "The official template or another binding rule in the record showed a 12-word title cap or a 250-word abstract minimum, which would make the 13-word title or 212-word abstract trigger the \"wrong format\" penalty."
+    },
+    {
+      "juror": "The Teenager",
+      "vote": "GUILTY",
+      "reason": "The opening grabs you with 617 stuck wells and then admits, in effect, \"not our problem,\" and the drilling parts are still on paper, so what drilling judges will remember next week is the bait-and-switch, not the cool 29\u00e2\u20ac\u201c41x tree-carbon find, which is about a park anyway.",
+      "fact": "The introduction rests on \"617 lainnya tertahan kendala nonteknis, terutama izin pembebasan lahan\", while Section 4.2 concedes \"Sumur yang tertahan masalah sosial dan hukum berada di luar jangkauan platform ini\" and Smart Siting and the Well Carbon Ledger are \"baru tervalidasi analitis\".",
+      "flip": "The introduction gave a number for how many of the 617 wells are held up by the forest/LSD land-status problems the platform actually screens, so the hook matches what the tool does."
+    },
+    {
+      "juror": "The Engineer",
+      "vote": "NOT GUILTY",
+      "reason": "An engineer ships the stable build that meets spec at the deadline rather than hot-patching it with two lines of layout headroom; its real defects (drilling modules only analytically validated, the forest-PNBP pilot row, the \"ke luar LSD\" wording) are disclosed, known bugs that cost rubric points, not failures that stop it running.",
+      "fact": "The guidebook's format rules set only page count (max 10), font, spacing and title layout, with no title or abstract word limit, and the paper is 10 pages with \"Sisa ruang di halaman 10 \u00c2\u00b12 baris\", so the one automatic 10% penalty claimed is not established and any rewrite tonight risks causing it.",
+      "flip": "The official guidebook or template were shown to impose a binding title or abstract word limit that draft 4 breaks, making the 10% wrong-format penalty certain if it is sent as is."
+    },
+    {
+      "juror": "The Small-Business Owner",
+      "vote": "NOT GUILTY",
+      "reason": "Twenty years behind a counter taught me that you open on time with a known price-tag error rather than stay shut to repaint the sign, because a late penalty is certain cash out the door, while the forest-PNBP pilot row, the \"ke luar LSD\" slip and the \"Tidak kembali\" slow-month scenario only shave points the paper already admits to.",
+      "fact": "The only charge that claims an automatic loss (abstract \"~250 to 350\" words, title \"max 12 words\") does not appear in the guidebook text; the defense says the abstract range is the team's own inference from the template placeholder (KNOWLEDGE_BASE.md \u00c2\u00a73.2), and the prosecution concedes \"the guidebook text does not state these limits\", whereas \"Late or wrong format: minus 10% of total points\" is certain if the team misses 23:59 tonight.",
+      "flip": "The official template or guidebook were shown to set a hard limit the draft breaks (a 12-word title or a 250-word minimum abstract), so that submitting as is would itself take the 10% \"wrong format\" penalty, and the fix (one title word cut, about 40 abstract words) could be done before 23:59."
+    },
+    {
+      "juror": "The Statistician",
+      "vote": "NOT GUILTY",
+      "reason": "The record gives no entrant count, so nobody can state the odds of reaching the top 3. A submitted paper with disclosed, illustrative n=1 numbers still has some chance, while a deadline-night rewrite takes on a known risk of the 10% late or wrong-format penalty to fix flaws that only lower sub-criterion scores, so submitting as is has the better expected value.",
+      "fact": "The only charge that claims an automatic loss is the format breach, and it is not established. The guidebook's format section sets page, font, margin and spacing rules but no abstract length; KNOWLEDGE_BASE.md \u00c2\u00a73.2 shows the \"~250\u00e2\u20ac\u201c350\" figure comes from a template placeholder; and the template's title limit is \"maksimal 12 kata (tidak termasuk kata sambung)\", which the 13-word title meets once \"untuk\", \"dari\" and \"hingga\" are left out.",
+      "flip": "The official template or the organisers made the abstract length binding, or counted every title word, so that the draft as is would draw the 10% wrong-format penalty."
+    },
+    {
+      "juror": "The Parent",
+      "vote": "GUILTY",
+      "reason": "I would not send my kids' work in tonight with a known defect that can cost a flat 10% and takes minutes to fix, along with errors the defense itself admits (the \"ke luar LSD\" wording and the forest PNBP in the Java pilot row), when the deadline still leaves time to correct them safely.",
+      "fact": "The title in case.md, \"KehatiCarbon GeoMRV: GeoAI untuk Pengeboran Rendah Karbon dari Pemilihan Lokasi hingga Restorasi Lahan\", has 13 words against the \"max 12 words\" rule, and the defense never rebutted this, while the penalty for \"wrong format\" is \"minus 10% of total points\".",
+      "flip": "The record showed that the 12-word title limit is not a real rule (or that the title already meets it), so the only remaining issues were disclosed judgment calls rather than an avoidable automatic penalty."
+    },
+    {
+      "juror": "The Investor",
+      "vote": "GUILTY",
+      "reason": "The upside is a top-3 slot, and I would not put money on it as-is when the defense itself admits two known errors in the scoring blocks that matter most, the headline result and the 25% economics, and both can be fixed in a few hours before 23:59 without risking the page limit.",
+      "fact": "In rebuttal the defense concedes that the Tabel V pilot row \"still uses forest PNBP, which is a real inconsistency\" and that \"ke luar LSD\" is \"a wording error, because the baseline site has no LSD\". Both errors feed the paper's economics and its \u00e2\u02c6\u201948% headline.",
+      "flip": "The record showed that fixing the Tabel V pilot row and the \"ke luar LSD\" wording could not be done tonight without breaking the 10-page limit or missing the deadline, so that the only real choice was this draft as-is or a 10% penalty."
+    },
+    {
+      "juror": "The Designer",
+      "vote": "GUILTY",
+      "reason": "The first thing a judge reads is a 13-word title that breaks the stated 12-word limit and opens with a conservation brand (\"KehatiCarbon GeoMRV\") rather than the drilling problem, so a stranger does not see in five seconds that this is a drilling paper; cutting one word costs minutes, and sending it as is invites both confusion and a format penalty.",
+      "fact": "The title \"KehatiCarbon GeoMRV: GeoAI untuk Pengeboran Rendah Karbon dari Pemilihan Lokasi hingga Restorasi Lahan\" (content.py line 14) is 13 words against the case file's \"title max 12 words\", and the defense rebutted the abstract-length charge but never answered the title charge.",
+      "flip": "The record showed the guidebook sets no 12-word title limit (the way the defense showed the abstract range came from the team's own inference), or the title were cut to 12 words or fewer before submission."
+    },
+    {
+      "juror": "The Lawyer",
+      "vote": "NOT GUILTY",
+      "reason": "As the lawyer I looked for a rule breach that would sink the paper, and found none: the guidebook only sets layout limits, which this paper meets, and plagiarism, which it avoids by citing its one sensitive source, so the remaining problems (the authorless \"n.d.\" study, the unverified PNBP annex, the pilot row priced with forest PNBP) are disclosed risks that will cost points at Q&A, not grounds for disqualification or a penalty.",
+      "fact": "The guidebook's binding format list (V.f) covers only A4, margins, 1.15 spacing, Times New Roman, title and body font sizes, and \"Maksimal 10 halaman\", with no word limit for the title or abstract. Its only fatal clause is \"Kasus plagiarisme akan berujung pada diskualifikasi\" (V.i), and the paper attributes the field study in its reference list as \"[Laporan kajian tidak dipublikasikan]. (n.d.)\".",
+      "flip": "The record showed that the Taman Kehati Jombang/Blitar study was written by a third party who had not agreed to have it reanalysed and publicly called a 29\u00e2\u20ac\u201c41x undercount, or the official template turned out to make the 12-word title limit binding, which the 13-word title breaks."
+    }
+  ]
+}

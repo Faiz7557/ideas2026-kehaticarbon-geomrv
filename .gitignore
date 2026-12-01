@@ -1,0 +1,6 @@
+# >100 MB, over GitHub's file limit
+PPT AGC2026_TIMESGENZ_UNIVERSITAS AIRLANGGA.pdf
+__pycache__/
+*.pyc
+~$*
+.claude/

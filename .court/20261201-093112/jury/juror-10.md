@@ -1,0 +1,4 @@
+VOTE: GUILTY
+REASON: The upside is a top-3 slot, and I would not put money on it as-is when the defense itself admits two known errors in the scoring blocks that matter most, the headline result and the 25% economics, and both can be fixed in a few hours before 23:59 without risking the page limit.
+DECIDING FACT: In rebuttal the defense concedes that the Tabel V pilot row "still uses forest PNBP, which is a real inconsistency" and that "ke luar LSD" is "a wording error, because the baseline site has no LSD". Both errors feed the paper's economics and its −48% headline.
+WOULD FLIP IF: The record showed that fixing the Tabel V pilot row and the "ke luar LSD" wording could not be done tonight without breaking the 10-page limit or missing the deadline, so that the only real choice was this draft as-is or a 10% penalty.

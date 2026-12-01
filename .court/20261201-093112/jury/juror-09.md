@@ -1,0 +1,4 @@
+VOTE: GUILTY
+REASON: I would not send my kids' work in tonight with a known defect that can cost a flat 10% and takes minutes to fix, along with errors the defense itself admits (the "ke luar LSD" wording and the forest PNBP in the Java pilot row), when the deadline still leaves time to correct them safely.
+DECIDING FACT: The title in case.md, "KehatiCarbon GeoMRV: GeoAI untuk Pengeboran Rendah Karbon dari Pemilihan Lokasi hingga Restorasi Lahan", has 13 words against the "max 12 words" rule, and the defense never rebutted this, while the penalty for "wrong format" is "minus 10% of total points".
+WOULD FLIP IF: The record showed that the 12-word title limit is not a real rule (or that the title already meets it), so the only remaining issues were disclosed judgment calls rather than an avoidable automatic penalty.

@@ -1,0 +1,4 @@
+VOTE: NOT GUILTY
+REASON: An engineer ships the stable build that meets spec at the deadline rather than hot-patching it with two lines of layout headroom; its real defects (drilling modules only analytically validated, the forest-PNBP pilot row, the "ke luar LSD" wording) are disclosed, known bugs that cost rubric points, not failures that stop it running.
+DECIDING FACT: The guidebook's format rules set only page count (max 10), font, spacing and title layout, with no title or abstract word limit, and the paper is 10 pages with "Sisa ruang di halaman 10 ±2 baris", so the one automatic 10% penalty claimed is not established and any rewrite tonight risks causing it.
+WOULD FLIP IF: The official guidebook or template were shown to impose a binding title or abstract word limit that draft 4 breaks, making the 10% wrong-format penalty certain if it is sent as is.
