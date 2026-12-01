@@ -11,3 +11,6 @@ caliber-final/
 # Prototype agent definitions are part of the build plan
 !/prototype/.claude/
 /prototype/.claude/settings.local.json
+
+# QA screenshots from local runs
+/prototype/docs/screenshots/lokal/

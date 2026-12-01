@@ -1,0 +1,498 @@
+[
+  {
+    "page": "baseline",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-3:nth-of-type(1) > select.h-10",
+    "detail": "188x40 px"
+  },
+  {
+    "page": "baseline",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.mb-3:nth-of-type(1) > div.flex > button.rounded-[8px]:nth-of-type(1)",
+    "detail": "131x34 px"
+  },
+  {
+    "page": "baseline",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.mb-3:nth-of-type(1) > div.flex > button.rounded-[8px]:nth-of-type(2)",
+    "detail": "135x34 px"
+  },
+  {
+    "page": "baseline",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.mb-3:nth-of-type(1) > div.flex > button.rounded-[8px]:nth-of-type(3)",
+    "detail": "187x34 px"
+  },
+  {
+    "page": "baseline",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.mb-3:nth-of-type(1) > div.flex > button.rounded-[8px]:nth-of-type(4)",
+    "detail": "98x34 px"
+  },
+  {
+    "page": "baseline",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.mb-3:nth-of-type(1) > div.flex > button.rounded-[8px]:nth-of-type(5)",
+    "detail": "133x34 px"
+  },
+  {
+    "page": "baseline",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.mb-3:nth-of-type(1) > div.flex > button.rounded-[8px]:nth-of-type(6)",
+    "detail": "109x34 px"
+  },
+  {
+    "page": "baseline",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-in:nth-of-type(1)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "baseline",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-out:nth-of-type(2)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "baseline",
+    "width": 1366,
+    "lang": "id",
+    "kind": "overlap",
+    "selector": "div.maplibregl-control-container:nth-of-type(2) > div.maplibregl-ctrl-bottom-right:nth-of-type(4) > details.maplibregl-ctrl × div.relative > div.absolute:nth-of-type(2) > ul[data-qa-layer=legend]",
+    "detail": "overlay layers intersect"
+  },
+  {
+    "page": "economics",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(1)",
+    "detail": "92x34 px"
+  },
+  {
+    "page": "economics",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(2)",
+    "detail": "96x34 px"
+  },
+  {
+    "page": "economics",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(3)",
+    "detail": "87x34 px"
+  },
+  {
+    "page": "economics",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(4)",
+    "detail": "88x34 px"
+  },
+  {
+    "page": "economics",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(1)",
+    "detail": "95x34 px"
+  },
+  {
+    "page": "economics",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(2)",
+    "detail": "74x34 px"
+  },
+  {
+    "page": "economics",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(3)",
+    "detail": "83x34 px"
+  },
+  {
+    "page": "economics",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(4)",
+    "detail": "79x34 px"
+  },
+  {
+    "page": "ledger",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "tr.border-b:nth-of-type(1) > td.p-3:nth-of-type(1) > a.font-semibold",
+    "detail": "46x16 px"
+  },
+  {
+    "page": "ledger",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "tr.border-b:nth-of-type(2) > td.p-3:nth-of-type(1) > a.font-semibold",
+    "detail": "46x16 px"
+  },
+  {
+    "page": "ledger",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "tr.border-b:nth-of-type(3) > td.p-3:nth-of-type(1) > a.font-semibold",
+    "detail": "46x16 px"
+  },
+  {
+    "page": "ledger",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "tr.border-b:nth-of-type(4) > td.p-3:nth-of-type(1) > a.font-semibold",
+    "detail": "46x16 px"
+  },
+  {
+    "page": "ledger-detail",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.h-9",
+    "detail": "146x36 px"
+  },
+  {
+    "page": "ledger-detail",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.mb-3:nth-of-type(1) > div.inline-flex > button.rounded-[8px]:nth-of-type(1)",
+    "detail": "78x34 px"
+  },
+  {
+    "page": "ledger-detail",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.mb-3:nth-of-type(1) > div.inline-flex > button.rounded-[8px]:nth-of-type(2)",
+    "detail": "85x34 px"
+  },
+  {
+    "page": "ledger-detail",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.mb-3:nth-of-type(1) > div.inline-flex > button.rounded-[8px]:nth-of-type(3)",
+    "detail": "88x34 px"
+  },
+  {
+    "page": "login",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.w-full > form.space-y-4 > button.block:nth-of-type(2)",
+    "detail": "293x22 px"
+  },
+  {
+    "page": "retro",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-in:nth-of-type(1)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "retro",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-out:nth-of-type(2)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.space-y-4:nth-of-type(1) > label.block:nth-of-type(1) > select.mt-1",
+    "detail": "309x40 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.space-y-4:nth-of-type(1) > label.block:nth-of-type(2) > select.mt-1",
+    "detail": "309x40 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-in:nth-of-type(1)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-out:nth-of-type(2)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.relative:nth-of-type(2) > div.absolute:nth-of-type(2) > button.rounded-[8px]:nth-of-type(1)",
+    "detail": "51x34 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.relative:nth-of-type(2) > div.absolute:nth-of-type(2) > button.rounded-[8px]:nth-of-type(2)",
+    "detail": "61x34 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.relative:nth-of-type(2) > div.absolute:nth-of-type(2) > button.rounded-[8px]:nth-of-type(3)",
+    "detail": "48x34 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "section.space-y-4:nth-of-type(1) > label.block:nth-of-type(1) > select.mt-1",
+    "detail": "309x40 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "section.space-y-4:nth-of-type(1) > label.block:nth-of-type(2) > select.mt-1",
+    "detail": "309x40 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-in:nth-of-type(1)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-out:nth-of-type(2)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "section.relative:nth-of-type(2) > div.absolute:nth-of-type(2) > button.rounded-[8px]:nth-of-type(1)",
+    "detail": "48x34 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "section.relative:nth-of-type(2) > div.absolute:nth-of-type(2) > button.rounded-[8px]:nth-of-type(2)",
+    "detail": "63x34 px"
+  },
+  {
+    "page": "siting",
+    "width": 375,
+    "lang": "en",
+    "kind": "tap",
+    "selector": "section.relative:nth-of-type(2) > div.absolute:nth-of-type(2) > button.rounded-[8px]:nth-of-type(3)",
+    "detail": "67x34 px"
+  },
+  {
+    "page": "siting",
+    "width": 1366,
+    "lang": "id",
+    "kind": "overlap",
+    "selector": "div.maplibregl-control-container:nth-of-type(2) > div.maplibregl-ctrl-bottom-right:nth-of-type(4) > details.maplibregl-ctrl × section.relative:nth-of-type(2) > div.absolute:nth-of-type(3) > ul[data-qa-layer=legend]",
+    "detail": "overlay layers intersect"
+  },
+  {
+    "page": "siting",
+    "width": 1366,
+    "lang": "en",
+    "kind": "overlap",
+    "selector": "div.maplibregl-control-container:nth-of-type(2) > div.maplibregl-ctrl-bottom-right:nth-of-type(4) > details.maplibregl-ctrl × section.relative:nth-of-type(2) > div.absolute:nth-of-type(3) > ul[data-qa-layer=legend]",
+    "detail": "overlay layers intersect"
+  },
+  {
+    "page": "siting",
+    "width": 1920,
+    "lang": "id",
+    "kind": "overlap",
+    "selector": "div.maplibregl-control-container:nth-of-type(2) > div.maplibregl-ctrl-bottom-right:nth-of-type(4) > details.maplibregl-ctrl × section.relative:nth-of-type(2) > div.absolute:nth-of-type(3) > ul[data-qa-layer=legend]",
+    "detail": "overlay layers intersect"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.space-y-4:nth-of-type(1) > label.block:nth-of-type(1) > select.mt-1",
+    "detail": "309x40 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.space-y-4:nth-of-type(1) > label.block:nth-of-type(2) > select.mt-1",
+    "detail": "309x40 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-in:nth-of-type(1)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-out:nth-of-type(2)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.relative:nth-of-type(2) > div.absolute:nth-of-type(2) > button.rounded-[8px]:nth-of-type(1)",
+    "detail": "51x34 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.relative:nth-of-type(2) > div.absolute:nth-of-type(2) > button.rounded-[8px]:nth-of-type(2)",
+    "detail": "61x34 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.relative:nth-of-type(2) > div.absolute:nth-of-type(2) > button.rounded-[8px]:nth-of-type(3)",
+    "detail": "48x34 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.space-y-3:nth-of-type(3) > article.cursor-pointer:nth-of-type(2) > button.mt-3",
+    "detail": "309x40 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.space-y-3:nth-of-type(3) > article.cursor-pointer:nth-of-type(3) > button.mt-3",
+    "detail": "309x40 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "section.space-y-3:nth-of-type(3) > article.cursor-pointer:nth-of-type(4) > button.mt-3",
+    "detail": "309x40 px"
+  },
+  {
+    "page": "siting-run",
+    "width": 1366,
+    "lang": "id",
+    "kind": "overlap",
+    "selector": "div.maplibregl-control-container:nth-of-type(2) > div.maplibregl-ctrl-bottom-right:nth-of-type(4) > details.maplibregl-ctrl × section.relative:nth-of-type(2) > div.absolute:nth-of-type(3) > ul[data-qa-layer=legend]",
+    "detail": "overlay layers intersect"
+  },
+  {
+    "page": "siting-run",
+    "width": 1920,
+    "lang": "id",
+    "kind": "overlap",
+    "selector": "div.maplibregl-control-container:nth-of-type(2) > div.maplibregl-ctrl-bottom-right:nth-of-type(4) > details.maplibregl-ctrl × section.relative:nth-of-type(2) > div.absolute:nth-of-type(3) > ul[data-qa-layer=legend]",
+    "detail": "overlay layers intersect"
+  },
+  {
+    "page": "tasks",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(1)",
+    "detail": "91x34 px"
+  },
+  {
+    "page": "tasks",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "main.min-w-0 > div.mb-4:nth-of-type(1) > button.rounded-[8px]:nth-of-type(2)",
+    "detail": "67x34 px"
+  },
+  {
+    "page": "watch",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-in:nth-of-type(1)",
+    "detail": "29x29 px"
+  },
+  {
+    "page": "watch",
+    "width": 375,
+    "lang": "id",
+    "kind": "tap",
+    "selector": "div.maplibregl-ctrl-top-right:nth-of-type(2) > div.maplibregl-ctrl > button.maplibregl-ctrl-zoom-out:nth-of-type(2)",
+    "detail": "29x29 px"
+  }
+]
