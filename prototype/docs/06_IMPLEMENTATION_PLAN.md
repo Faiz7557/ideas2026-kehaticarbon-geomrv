@@ -28,7 +28,7 @@
 - Error API: `{"error":{"code","message_id","message_en"}}`.
 - Siting p95 ≤ 3 detik (default param). `/economics/compute` ≤ 100 ms.
 - Rahasia hanya di env (TRD §4). `.env*` di-ignore kecuali `.env.example`.
-- Commit conventional (Inggris), diakhiri baris co-author dari harness.
+- Commit conventional (Inggris), tanpa baris co-author Claude (hook repo menolaknya).
 
 ## Review Focus
 

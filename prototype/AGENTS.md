@@ -88,7 +88,7 @@ Gerbang gagal → orkestrator menjalankan **cut list** (Implementation Plan §Cu
 2. **Rahasia** (`OPENAI_API_KEY`, `DATABASE_URL`, `SUPABASE_SERVICE_KEY`, `JWT_SECRET`) tidak pernah ditulis ke file yang di-commit, log, atau laporan. Pakai `.env` lokal (di-ignore) dan dashboard hosting.
 3. **Next.js 16:** baca `web/node_modules/next/dist/docs/` sebelum menulis kode Next. API-nya berbeda dari data latih.
 4. **Label data Demo** wajib terbawa sampai UI (`provenance`).
-5. Commit memakai conventional commits (`feat:`, `fix:`, `test:`, `chore:`, `docs:`) dalam bahasa Inggris, satu tugas satu commit atau lebih. Akhiri pesan dengan baris co-author yang diberikan harness.
+5. Commit memakai conventional commits (`feat:`, `fix:`, `test:`, `chore:`, `docs:`) dalam bahasa Inggris, satu tugas satu commit atau lebih. **Jangan** menambahkan baris `Co-Authored-By` Claude atau "Generated with Claude", karena hook repo menolaknya dan commit harus atas nama pemilik repo.
 6. File kode ≤ ±300 baris. Lebih dari itu, pecah.
 7. Tidak menambah dependensi di luar TRD §3 tanpa entri `DECISIONS.md` dari orkestrator.
 
