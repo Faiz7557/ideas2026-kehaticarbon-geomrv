@@ -1,0 +1,34 @@
+[project]
+name = "kcpipe"
+version = "0.1.0"
+description = "KehatiCarbon GeoMRV data pipeline (STAC -> COG/PMTiles -> PostGIS ref)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "pystac-client>=0.8",
+  "planetary-computer>=1.0",
+  "odc-stac>=0.3",
+  "rioxarray>=0.17",
+  "rasterio>=1.4",
+  "rio-cogeo>=5.3",
+  "rio-pmtiles>=1.1",
+  "geopandas>=1.0",
+  "quantile-forest>=1.3",
+  "scikit-learn>=1.5",
+  "osmnx>=1.9",
+  "psycopg[binary]>=3.2",
+  "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
