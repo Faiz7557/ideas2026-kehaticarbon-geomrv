@@ -130,7 +130,7 @@ function ShellInner({ me, lang, children }: { me: Me; lang: Lang; children: Reac
                 onChange={(e) => switchRole(e.target.value as Role)}
                 className="mt-1 block h-10 w-full rounded-[10px] border border-line-2 bg-panel px-2 text-[14px] text-ink"
               >
-                {(Object.keys(ROLE_LABEL) as Role[]).map((r) => (
+                {(Object.keys(ROLE_LABEL) as Role[]).filter((r) => r !== "admin" || me.role === "admin").map((r) => (
                   <option key={r} value={r}>{t(...ROLE_LABEL[r])}</option>
                 ))}
               </select>
