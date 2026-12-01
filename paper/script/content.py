@@ -11,7 +11,7 @@ Block types (in BODY):
                  bold_rows (optional row indexes to bold)
 """
 
-TITLE = ("KehatiCarbon GeoMRV: GeoAI untuk Pengeboran Rendah Karbon "
+TITLE = ("KehatiCarbon GeoMRV: GeoAI Pengeboran Rendah Karbon "
          "dari Pemilihan Lokasi hingga Restorasi Lahan")
 AUTHORS = "Tomy Alvindo Danu Argo^{1*}, Faiz Iqbal I'tishom^{2}, M. Devian Rhefanza Rafi Zackary^{2}"
 AFFILIATIONS = ["^{1}Program Studi Keselamatan dan Kesehatan Kerja, Universitas Airlangga",
@@ -26,7 +26,7 @@ ABSTRACT = (
     "Intelligence* (GeoAI) dan *Digital Monitoring, Reporting, and Verification* (MRV) dengan lima modul untuk seluruh "
     "siklus hidup sumur: *baseline* karbon-biodiversitas yang dikalibrasi plot Taman Kehati, *Smart Siting* berbasis "
     "permukaan biaya dalam Rupiah, *Footprint Watch*, *Well Carbon Ledger*, dan *Restoration MRV*. Reanalisis inventaris Taman Kehati Jombang dan Blitar (1.158 pohon) menunjukkan bahwa valuasi "
-    "manual meremehkan stok karbon pohon 29–41 kali, sehingga setiap peta wajib lolos gerbang validasi. Studi kasus "
+    "manual meremehkan stok karbon pohon sedikitnya 29 kali, sehingga setiap peta wajib lolos gerbang validasi. Studi kasus "
     "ilustratif menunjukkan bahwa pembukaan lahan 4 ha di hutan tanaman dan kebun campur melepas ±1.261 tCO_{2}, hampir enam "
     "kali emisi solar rig (±214 tCO_{2}), dan pemilihan lokasi teroptimasi memangkas utang karbon ±48%. Dari "
     "penghindaran PNBP penggunaan kawasan hutan dan kewajiban rehabilitasi saja, NPV lima tahun mencapai ±Rp17,3 "
@@ -90,7 +90,7 @@ BODY = [
           "*well pad*, lalu menautkannya ke buku karbon per sumur dan pemantauan restorasi."),
     ("p", "Kesenjangan kedua ada di tingkat tapak. Inventarisasi Taman Kehati Wonosalam, Jombang (15 ha), dan "
           "Blitar (*Kajian Perolehan Karbon*, n.d.) kaya data spesies (Tabel II), tetapi valuasi karbonnya memuat "
-          "tiga kesalahan khas perhitungan manual. Pertama, "
+          "tiga kelemahan khas perhitungan manual. Pertama, "
           "persamaan Wirabuana et al. (2020) dipakai tanpa suku tinggi H^{1,684} dan semua pohon Jombang diberi "
           "diameter 20 cm, sehingga biomassa per pohon hanya 3,5 kg, bukan ±168 kg bila pohon itu setinggi 10 m. "
           "Kedua, stok dilaporkan sebagai serapan tahunan, dan harga acuan CDM Rp211.680/tCO_{2}e dikalikan ton "
@@ -181,8 +181,8 @@ BODY = [
     ("h2", "4.1 Studi Kasus Ilustratif: Utang Karbon Satu Sumur"),
     ("p", "Ilustrasi memakai sumur dengan jejak 4 ha (*pad* 2,5 ha dan jalan 1,5 ha), separuh hutan tanaman "
           "(100,4 tC/ha) dan separuh kebun campur (77,6 tC/ha), dengan stok tanah terbuka 3,0 tC/ha (KLHK, 2022); rig "
-          "memakai 4.000 L solar per hari selama 20 hari. Smart Siting menggeser lokasi ke luar LSD dan memperpendek "
-          "jalan sehingga jejak menjadi 3,5 ha (0,5 ha hutan tanaman, 1,0 ha kebun campur, dan 2,0 ha tegalan "
+          "memakai 4.000 L solar per hari selama 20 hari. Smart Siting menggeser lokasi ke tegalan (bukan sawah LSD) dan "
+          "memperpendek jalan sehingga jejak menjadi 3,5 ha (0,5 ha hutan tanaman, 1,0 ha kebun campur, dan 2,0 ha tegalan "
           "16,9 tC/ha). Laju serapan IPCC (2019) adalah 5,5 tCO_{2}/ha/tahun (regenerasi alami) dan 18,4 "
           "tCO_{2}/ha/tahun (penanaman). Hasilnya disajikan pada Tabel III."),
     ("table", dict(
@@ -216,7 +216,8 @@ BODY = [
           "separuh tarif harian. Pilot mengukurnya dengan tiga KPI terhadap tahun dasar: (1) waktu penapisan "
           "kandidat lokasi (target turun ≥50%), (2) persentase lokasi terpilih yang tidak tertahan status lahan "
           "(target ≥90%), dan (3) hari *waiting on location* yang dihindari menurut laporan harian pengeboran. "
-          "Sumur yang tertahan masalah sosial dan hukum berada di luar jangkauan platform ini."),
+          "Platform menyasar bagian 617 sumur yang tertahan status lahan (hutan, LSD); rinciannya diminta ke SKK Migas "
+          "pada Fase 0, sedangkan sengketa sosial dan hukum di luar jangkauannya."),
 
     ("h2", "4.3 Keselamatan, Kesehatan Kerja, dan Lingkungan"),
     ("p", "Dari sisi keselamatan dan kesehatan kerja (K3), survei di hutan dan lereng curam berisiko terjatuh, "
@@ -260,16 +261,16 @@ BODY = [
         widths=[4.6, 2.8, 2.8, 3.2, 2.6],
         rows=[
             ["Skenario", "Nilai kas per sumur", "NPV 5 th (kas)", "NPV 5 th (kas + karbon)", "Payback (kas)"],
-            ["Pilot, dasar (10 sumur/th)", "Rp98,3 juta", "−Rp0,18 M", "+Rp1,97 M", "4,4 tahun"],
+            ["Skala pilot, hutan (10 sumur/th)", "Rp98,3 juta", "−Rp0,18 M", "+Rp1,97 M", "4,4 tahun"],
             ["PHE, rendah (40 sumur/th)", "Rp9,2 juta", "−Rp11,1 M", "−Rp9,9 M", "Tidak kembali"],
             ["PHE, dasar (80 sumur/th)", "Rp98,3 juta", "Rp17,3 M", "Rp34,5 M", "0,6 tahun"],
             ["PHE, tinggi (160 sumur/th)", "Rp318,6 juta", "Rp180,7 M", "Rp332,6 M", "<1 tahun"],
         ],
         center_cols=[1, 2, 3, 4], bold_rows=[3],
         note="Skenario rendah dan tinggi menggeser seluruh parameter Tabel IV ke batas rentangnya secara "
-             "bersamaan. M = miliar Rupiah.")),
-    ("p", "Titik impas tercapai pada ±33 sumur ter-siting per tahun di skala PHE dan ±10 sumur di skala pilot; satu "
-          "wilayah kerja saja belum cukup. Gambar 2 menunjukkan bahwa NPV paling sensitif terhadap tarif PNBP, luas "
+             "bersamaan. Skala pilot memakai 10 sumur di hutan, bukan Sukowati (Jawa). M = miliar Rupiah.")),
+    ("p", "Titik impas tercapai pada ±33 sumur ter-siting per tahun di skala PHE dan ±10 sumur pada skala pilot di "
+          "kawasan hutan; satu wilayah kerja saja belum cukup. Gambar 2 menunjukkan bahwa NPV paling sensitif terhadap tarif PNBP, luas "
           "hutan yang dihindari, dan jumlah sumur, dan baru negatif bila luas hutan yang dihindari turun ke 0,5 ha "
           "per sumur. Karena itu tarif resmi dan jejak sumur aktual perlu diverifikasi lebih dulu di pilot."),
     ("fig", "fig02_tornado.png", 11.0,
@@ -346,7 +347,7 @@ BODY = [
     ("p", "Usulan utama paper ini adalah memindahkan dekarbonisasi pengeboran ke keputusan pertama, yaitu pemilihan "
           "lokasi sebelum *spud*: karbon lahan yang dapat dihindari melebihi seluruh emisi solar rig, dan permukaan "
           "biaya dalam Rupiah membuat karbon, biodiversitas, dan perizinan sebanding. Reanalisis data Taman Kehati "
-          "menunjukkan valuasi manual dapat meleset 29–41 kali, sehingga gerbang validasi adalah syarat, bukan "
+          "menunjukkan valuasi manual dapat meleset sedikitnya 29 kali, sehingga gerbang validasi adalah syarat, bukan "
           "pelengkap. Platform layak pada skala replikasi PHE (titik impas ±33 sumur per tahun), impas secara "
           "operasional bila menghindarkan ±4 jam *standby* rig per sumur, dan menuntut fungsi pengeboran, HSSE, "
           "pertanahan, dan keberlanjutan berbagi satu basis data spasial, inti tema *One Alliance*. Keterbatasannya: "

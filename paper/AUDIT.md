@@ -106,3 +106,22 @@ Penambahan ±1,2 halaman diimbangi tanpa membuang argumen: kalimat redundan diha
 1. Nama penulis/instansi dan tahun kajian untuk entri pustaka (saat ini "n.d." tanpa penulis).
 2. Bila ada data tinggi pohon atau diameter per individu Jombang, jalankan ulang dengan model D+H; angka paper adalah batas bawah.
 3. Konfirmasi luas Taman Kehati Blitar bila ingin melaporkan tC/ha.
+
+---
+
+# Draf 5 (1 Desember 2026): Perbaikan hasil /court
+
+Sidang `/court` (12 juri, catatan di `../.court/20261201-093112/VERDICT.md`) memvonis GUILTY 7–5 untuk "kirim draf 4 apa adanya", dengan tiga syarat. Salinan draf 4 ada di `archive/draft4/`.
+
+| # | Sumber | Temuan | Perbaikan di draf 5 |
+|---|---|---|---|
+| 1 | Syarat hakim 1 (5 juri bersalah + 3 juri bebas) | Baris pilot Tabel V memakai PNBP hutan, padahal Bab 5 menyatakan nilai kas Sukowati (Jawa) berasal dari lahan pengganti LSD | Baris diberi label "Skala pilot, hutan (10 sumur/th)"; catatan Tabel V: skala pilot = 10 sumur di hutan, bukan Sukowati; paragraf titik impas: "±10 sumur pada skala pilot di kawasan hutan". Nilai kas LSD tidak dihitung karena harga lahan pengganti dan hari tunda per sumur belum ada datanya (celah G8) |
+| 2 | Syarat hakim 2 | Judul 13 kata; template "maksimal 12 kata (tidak termasuk kata sambung)", dan "untuk/dari" adalah kata depan | "untuk" dihapus: judul 12 kata total |
+| 3 | Syarat hakim 3 | "Smart Siting menggeser lokasi ke luar LSD", padahal lokasi awal ilustrasi tidak memuat LSD | "menggeser lokasi ke tegalan (bukan sawah LSD)" |
+| 4 | Juri The Teenager | Pendahuluan memakai 617 sumur, Bab 4.2 menutup dengan "di luar jangkauan" | 4.2: platform menyasar bagian 617 sumur yang tertahan status lahan; rinciannya diminta ke SKK Migas pada Fase 0 |
+| 5 | Penuntut (dakwaan 4) | Abstrak dan kesimpulan menulis 29–41 kali, padahal 41 bergantung pada satu jenis di luar rentang persamaan | Abstrak dan kesimpulan: "sedikitnya 29 kali"; rentang 29–41 dan 33 kali tetap di Bab 2/Tabel II |
+| 6 | Juri The Lawyer | Kajian tanpa penulis disebut memuat "kesalahan" | "tiga kelemahan khas perhitungan manual" (sampai penulis kajian diketahui) |
+
+Tidak diubah (dakwaan gugur atau sudah diungkap paper): panjang abstrak (tidak ada aturan mengikat), TRL 3–4, studi kasus ilustratif, skenario "Tidak kembali", tarif PNBP yang belum terverifikasi.
+
+Audit ulang angka: Tabel III (1.261 / 554 tCO₂), PV PNBP Rp60,8 juta, biaya platform ±Rp41 juta/sumur (CAPEX teranuitas + OPEX ÷ 80), ±4 jam dan ±4,2 hari *standby*, sawah ±34 tCO₂/ha: semuanya konsisten. Hasil: 10 halaman, checks lolos.
