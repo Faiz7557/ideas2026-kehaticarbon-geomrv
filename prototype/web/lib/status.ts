@@ -23,3 +23,9 @@ export const STATUS: Record<StatusKey, StatusStyle> = {
   terverifikasi: { color: "var(--verified)", soft: "var(--verified-soft)", ink: "var(--verified)", icon: "badge-check", id: "Terverifikasi", en: "Verified" },
   menunggu: { color: "var(--idle)", soft: "var(--idle-soft)", ink: "var(--ink-2)", icon: "clock-3", id: "Menunggu", en: "Pending" },
 };
+
+/** Well status -> status language (App Flow §4.2). */
+export const WELL_STATUS: Record<string, [StatusKey, string, string]> = {
+  planned: ["menunggu", "Rencana", "Planned"], drilling: ["pantau", "Pengeboran", "Drilling"],
+  completed: ["lolos", "Selesai bor", "Completed"], restored: ["terverifikasi", "Dipulihkan", "Restored"],
+};
