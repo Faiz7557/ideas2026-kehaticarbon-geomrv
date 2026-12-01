@@ -7,11 +7,12 @@
 
 ## 1. Karakter
 
-**"Peta kerja seorang insinyur, bukan brosur hijau."**
+**"Peta kerja seorang insinyur, dengan bingkai lanskap."**
 
 - **Tenang, presisi, jujur.** Setiap angka punya asal yang terlihat. Ketidakpastian ditampilkan, tidak disembunyikan.
 - **Peta adalah panggung.** Di halaman Siting dan Baseline, peta memakai ≥ 60% lebar layar. Panel kontrol dan hasil mengapit peta.
-- **Hindari:** estetika "greenwashing" (daun, gradien hijau, foto hutan stok), dashboard gelap ala sci-fi, ikon dekoratif, dan animasi hiasan. Pelajaran caliber: tema terang, kontras tinggi.
+- **Hijau hanya di bingkai** (keputusan pemilik 1 Des 2026, spec `docs/superpowers/specs/2026-12-01-nuansa-kontur-design.md`): sidebar `--chrome`, panel lanskap di login (citra Sentinel-2 + kontur Copernicus DEM milik sendiri), dan tekstur kontur tipis di header (≥ 1280 px, kolom terpisah dari teks). Hijau **tidak pernah** dipakai untuk data, status, opsi siting, atau grafik, dan tidak menyiratkan klaim lingkungan baru.
+- **Hindari:** estetika "greenwashing" (daun, gradien hijau besar, foto hutan stok, ikon bumi/daur ulang), dashboard gelap ala sci-fi, ikon dekoratif, dan animasi hiasan. Pelajaran caliber: tema terang, kontras tinggi.
 
 ## 2. Prinsip tata letak (wajib, dari caliber)
 
@@ -65,6 +66,8 @@ Tag berupa komponen `<Provenance kind="..."/>` dan wajib menempel ke setiap Stat
   --verified:#0B6F64; --verified-soft:#DDF1EE;
   --idle:#6B6E76; --idle-soft:#EEECE8;
   /* opsi siting (kategorikal, aman buta warna, tidak bentrok status) */
+  /* bingkai Kontur: hanya sidebar, login, header; tidak untuk data */
+  --chrome:#EEF3EE; --chrome-ink:#1D5C3C; --chrome-line:rgb(29 92 60 / .10);
   --opt-0:#5A5D63;  /* Konvensional: abu tua, garis putus */
   --opt-a:#4B3FC1;  /* A: indigo */
   --opt-b:#0E8A9A;  /* B: sian tua */
@@ -205,3 +208,6 @@ Susunannya: preset (4 tombol besar) → 4 KPI (Nilai kas/sumur · NPV kas · NPV
 - [ ] Tes 5 detik: orang awam bisa menjawab "apa yang harus dilakukan?" di `/siting`.
 - [ ] 375 px: tanpa scroll horizontal, tombol ≥ 44 px.
 - [ ] Lighthouse Accessibility ≥ 90 di `/siting`, `/ledger/[id]`, `/economics`.
+- [ ] Tidak ada elemen yang saling menimpa (legenda, atribusi, kontrol peta, tooltip).
+- [ ] Tidak ada teks atau komponen terpotong; tidak ada kartu yang meregang jauh melewati isinya; setiap grafik ≥ 2 seri punya legenda.
+- [ ] Harness `web/tests/e2e/qa-shots.spec.ts` dengan `QA_STRICT=1` lulus (laporan di `docs/qa_keterbacaan.md`).
