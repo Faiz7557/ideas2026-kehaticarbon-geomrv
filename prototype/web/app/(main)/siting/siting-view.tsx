@@ -149,7 +149,7 @@ export function SitingView({ initialRunId }: { initialRunId?: string }) {
         </p>
       )}
       <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_340px]">
-        <section aria-label={t("Kontrol", "Controls")} className="space-y-4 rounded-[14px] border border-line bg-panel p-4">
+        <section aria-label={t("Kontrol", "Controls")} className="space-y-4 rounded-[14px] border border-line bg-panel p-4 xl:self-start">
           <label className="block text-[12px] font-medium text-ink-3">AOI
             <select value={aoi} onChange={(e) => { setAoi(e.target.value); setRun(null); }} className="mt-1 block h-10 w-full rounded-[10px] border border-line-2 bg-panel px-2 text-[14px] text-ink">
               {aois.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
@@ -178,12 +178,12 @@ export function SitingView({ initialRunId }: { initialRunId?: string }) {
 
         <section aria-label={t("Peta", "Map")} className="relative h-[460px] overflow-hidden rounded-[14px] border border-line xl:h-[640px]">
           <GeoMap bbox={bbox} raster={raster ? { url: raster.url, opacity: 0.55 } : null} zones={zones} features={features} selectedId={selected} reachM={reachM} onSelect={(id) => !id.includes(":") && setSelected(id)} />
-          <div className="absolute left-3 top-3 flex gap-1 rounded-[10px] bg-panel/95 p-1 text-[12px] shadow-[var(--shadow-float)]">
+          <div data-qa-layer="map-tabs" className="absolute left-3 top-3 flex gap-1 rounded-[10px] bg-panel/95 p-1 text-[12px] shadow-[var(--shadow-float)]">
             {[["cost_preview_rp_ha", "Biaya", "Cost"], ["carbon_tc_ha", "Karbon", "Carbon"], ["s2_rgb", "Citra", "Imagery"]].map(([k, id, en]) => (
               <button key={k} type="button" onClick={() => setShowLayer(k)} aria-pressed={showLayer === k} className={`rounded-[8px] px-2.5 py-1.5 ${showLayer === k ? "bg-ink text-white" : "text-ink-2 hover:bg-rail"}`}>{t(id, en)}</button>
             ))}
           </div>
-          <div className="absolute bottom-8 left-3 hidden w-64 sm:block"><Legend /></div>
+          <div className="absolute left-3 top-16 hidden w-64 sm:block"><Legend /></div>
         </section>
 
         <section aria-label={t("Opsi lokasi", "Site options")} className="space-y-3">
