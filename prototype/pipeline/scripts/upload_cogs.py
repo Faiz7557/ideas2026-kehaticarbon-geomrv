@@ -25,8 +25,21 @@ def main() -> int:
     with httpx.Client(timeout=300, headers={**auth, "x-upsert": "true", "cache-control": "max-age=3600"}) as c:
         for p in files:
             rel = p.relative_to(OUT).as_posix()
-            r = c.post(f"{url}/storage/v1/object/cogs/{rel}", content=p.read_bytes(), headers={"Content-Type": TYPES[p.suffix]})
-            print(f"{r.status_code} {rel} {p.stat().st_size / 1e6:.1f} MB")
+            size = p.stat().st_size
+            # Skip files already present with the same size (public bucket, so a HEAD needs no key).
+            head = c.head(f"{url}/storage/v1/object/public/cogs/{rel}")
+            if head.status_code == 200 and int(head.headers.get("content-length", -1)) == size:
+                print(f"skip {rel}")
+                continue
+            for attempt in range(4):
+                try:
+                    r = c.post(f"{url}/storage/v1/object/cogs/{rel}", content=p.read_bytes(), headers={"Content-Type": TYPES[p.suffix]})
+                    break
+                except httpx.TransportError as e:
+                    print(f"retry {attempt + 1} {rel}: {type(e).__name__}", file=sys.stderr)
+            else:
+                return 1
+            print(f"{r.status_code} {rel} {size / 1e6:.1f} MB")
             if r.status_code >= 300:
                 print(r.text[:200], file=sys.stderr)
                 return 1
