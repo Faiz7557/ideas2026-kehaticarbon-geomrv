@@ -8,9 +8,10 @@ from psycopg_pool import ConnectionPool
 _pool: ConnectionPool | None = None
 
 
-def open_pool(db_url: str) -> ConnectionPool:
+def open_pool(db_url: str, disable_prepare: bool = False) -> ConnectionPool:
     global _pool
-    _pool = ConnectionPool(db_url, min_size=1, max_size=4, kwargs={"row_factory": dict_row}, open=True)
+    kwargs = {"row_factory": dict_row, **({"prepare_threshold": None} if disable_prepare else {})}
+    _pool = ConnectionPool(db_url, min_size=1, max_size=4, kwargs=kwargs, open=True)
     return _pool
 
 

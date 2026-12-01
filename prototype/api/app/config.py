@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     cors_origins: str = ""
     session_hours: int = 8
     login_rate_per_min: int = 10
+    db_disable_prepare: bool = False  # true behind Supabase's transaction pooler (port 6543)
 
     @field_validator("database_url", "cors_origins")
     @classmethod

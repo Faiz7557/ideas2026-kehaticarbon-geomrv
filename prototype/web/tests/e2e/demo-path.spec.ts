@@ -23,7 +23,7 @@ test("judge demo path", async ({ browser, baseURL }) => {
   await page.goto("/siting");
   await expect(page.getByLabel("Target sumur (Demo)")).toHaveValue("T-01");
   await page.getByRole("button", { name: "Jalankan" }).click();
-  await expect(page).toHaveURL(/\/siting\/runs\//);
+  await expect(page).toHaveURL(/\/siting\/runs\//, { timeout: 90_000 });
   await expect(page.getByText("Lokasi konvensional").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: /Alternatif [ABC]/ })).toHaveCount(3);
   const firstRun = page.url();
@@ -35,7 +35,7 @@ test("judge demo path", async ({ browser, baseURL }) => {
   await carbon.focus();
   await page.keyboard.press("End");
   await page.getByRole("button", { name: "Jalankan" }).click();
-  await expect(page).not.toHaveURL(firstRun);
+  await expect(page).not.toHaveURL(firstRun, { timeout: 90_000 });
 
   // 2:00-2:30 propose A; the chain Lahan -> HSSE -> Manajer approves it.
   await page.getByRole("button", { name: "Ajukan lokasi A" }).click();

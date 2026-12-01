@@ -23,7 +23,7 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        db.open_pool(settings.database_url)
+        db.open_pool(settings.database_url, settings.db_disable_prepare)
         try:
             yield
         finally:
