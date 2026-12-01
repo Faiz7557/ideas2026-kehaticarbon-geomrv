@@ -1,0 +1,22 @@
+name: keepalive
+
+# Keeps Render Free and Supabase Free awake around the final (7-9 Dec 2026 WIB). TRD §1.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only on 7-9 Dec (WIB)
+        id: window
+        run: |
+          d=$(TZ=Asia/Jakarta date +%Y-%m-%d)
+          if [[ "$d" > "2026-12-06" && "$d" < "2026-12-10" ]] || [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Ping healthz
+        if: steps.window.outputs.go == '1'
+        env:
+          API_URL: ${{ secrets.API_URL }}
+        run: curl -fsS --retry 3 --retry-delay 20 "$API_URL/v1/healthz"

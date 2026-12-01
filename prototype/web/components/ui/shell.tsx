@@ -136,6 +136,10 @@ function ShellInner({ me, lang, children }: { me: Me; lang: Lang; children: Reac
               </select>
             </label>
           )}
+          {me.role === "admin" && (
+            <button type="button" disabled={pending} onClick={() => startTransition(async () => { await api("/v1/admin/reset-demo", { method: "POST" }).catch(() => setError(t("Reset gagal.", "Reset failed."))); router.refresh(); })}
+              className="h-10 w-full rounded-[10px] border border-line-2 text-[13px] font-medium text-ink hover:bg-rail">{t("Reset demo", "Reset demo")}</button>
+          )}
           {error && <p role="alert" className="text-[12px] text-act-ink">{error}</p>}
           <div className="flex items-center gap-2">
             <button type="button" onClick={toggleLang} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-line-2 px-3 text-[13px] font-medium text-ink hover:bg-rail">

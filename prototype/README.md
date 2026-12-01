@@ -4,7 +4,26 @@ Dashboard GeoAI pengeboran rendah karbon untuk final **IDEAS 2026** (Tim ESGENZ,
 
 **Hero:** *Smart Siting*. Pengguna memilih target sumur, lalu sistem menampilkan tiga alternatif lokasi *well pad* beserta jalan akses termurahnya. Setiap alternatif dibandingkan dengan lokasi konvensional dalam hektare hutan/LSD, ton CO₂, dan Rupiah. Keputusan lalu mengalir ke Buku Karbon Sumur, Footprint Watch, dan Restoration MRV.
 
-**Status:** dokumen perencanaan selesai (1 Des 2026). Implementasi mengikuti `docs/06_IMPLEMENTATION_PLAN.md`.
+**Status (1 Des 2026):** M0–M5 selesai dan teruji **di lokal** (branch `prototype/m0` … `prototype/m5`). Gerbang G0–G4 dinilai lokal sesuai fallback `AGENTS.md` §5; deploy produksi (Task 0.6) dan G5 produksi menunggu akun Supabase/Render/Vercel. Ringkasan keputusan dan hasil gerbang: `docs/DECISIONS.md`.
+
+## Menjalankan di lokal
+
+```
+docker compose -f infra/docker-compose.yml up -d db
+cd api && uv sync && DATABASE_URL=postgresql://postgres:postgres@localhost:5432/kc uv run python -m scripts.migrate
+# seed referensi (010–013) lalu akun demo dan state demo
+for f in ../db/seed/01*.sql; do docker compose -f ../infra/docker-compose.yml exec -T db psql -U postgres -d kc < $f; done
+DATABASE_URL=... DEMO_PASSWORD=<pilih sendiri> uv run python ../db/seed/020_demo_users.py
+cd ../pipeline && uv sync && DATABASE_URL=... uv run python -m kcpipe all --aoi all   # ±15 menit, data publik
+cd ../api && DATABASE_URL=... uv run python ../db/seed/030_demo_state.py
+# api/.env berisi DATABASE_URL, JWT_SECRET, COOKIE_SECURE=false
+uv run uvicorn --factory app.main:create_app --port 8000
+npx http-server ../pipeline/out/cogs -p 8081 --cors     # COG + PMTiles
+cd ../web && npm install && npm run dev -- -p 3100
+E2E_PASSWORD=<DEMO_PASSWORD> npx playwright test demo-path --repeat-each=3
+```
+
+Tes: `uv run pytest` (api, pipeline), `npx vitest run` (web).
 
 ## Dokumen
 

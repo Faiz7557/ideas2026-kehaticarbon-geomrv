@@ -95,7 +95,9 @@ def retro(_: User = Depends(current_user)) -> dict:
 
 @router.post("/admin/reset-demo")
 def reset_demo(_: User = require_role("admin")) -> dict:
-    path = Path(__file__).resolve().parents[3] / "db" / "seed" / "030_demo_state.py"
+    import os
+
+    path = Path(os.environ.get("SEED_DIR") or Path(__file__).resolve().parents[3] / "db" / "seed") / "030_demo_state.py"
     if not path.exists():
         raise ApiError(503, "seed_missing", "Seed demo tidak tersedia di server ini.", "Demo seed is not available on this server.")
     spec = importlib.util.spec_from_file_location("seed030", path)

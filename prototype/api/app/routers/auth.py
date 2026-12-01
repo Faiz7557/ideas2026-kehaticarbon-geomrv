@@ -27,7 +27,7 @@ class SwitchIn(BaseModel):
 
 
 class LoginLimiter:
-    """Sliding 60 s window per client IP.
+    """Sliding 60 s window of failed logins per client IP (successful logins are not throttled).
 
     # ponytail: rate limit in-memory per instance; pindah ke Redis/DB bila >1 replika.
     """
@@ -37,14 +37,15 @@ class LoginLimiter:
         self.hits: dict[str, deque[float]] = defaultdict(deque)
 
     def allow(self, key: str) -> bool:
+        """True while the client has fewer than `per_min` failed attempts in the last 60 s."""
         now = time.monotonic()
         q = self.hits[key]
         while q and now - q[0] > 60:
             q.popleft()
-        if len(q) >= self.per_min:
-            return False
-        q.append(now)
-        return True
+        return len(q) < self.per_min
+
+    def fail(self, key: str) -> None:
+        self.hits[key].append(time.monotonic())
 
 
 def _set_session(response: Response, user: User) -> None:
@@ -66,6 +67,7 @@ def login(body: LoginIn, request: Request, response: Response) -> dict:
         (body.login.strip().lower(),),
     )
     if row is None or not verify_password(body.password, row["salt"], row["password_hash"]):
+        request.app.state.login_limiter.fail(ip)
         raise ApiError(401, "invalid_credentials", "Email atau kata sandi salah.", "Wrong email or password.")
     user = user_from_row(row)
     _set_session(response, user)

@@ -19,7 +19,8 @@ services:
 
   api:
     build:
-      context: ../api
+      context: ..
+      dockerfile: api/Dockerfile
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/kc
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}

@@ -1,14 +1,17 @@
+# Build context: prototype/ (so db/ migrations and seeds ship with the API for reset-demo).
 FROM python:3.12-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1 \
+    SEED_DIR=/srv/db/seed MIGRATIONS_DIR=/srv/db/migrations
 
 WORKDIR /srv
-COPY pyproject.toml uv.lock ./
+COPY api/pyproject.toml api/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY app ./app
-COPY scripts ./scripts
+COPY api/app ./app
+COPY api/scripts ./scripts
+COPY db ./db
 
 RUN useradd --create-home kc
 USER kc
