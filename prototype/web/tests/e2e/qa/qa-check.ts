@@ -5,6 +5,19 @@ export type Kind = "hscroll" | "clipped" | "tap" | "overlap" | "space" | "legend
 export type Lang = "id" | "en";
 export type Finding = { page: string; width: number; lang: Lang; kind: Kind; selector: string; detail: string };
 
+/** Throws when the page shows an error alert or is still loading data, so a failed page never passes as clean. */
+export async function assertPageReady(page: Page): Promise<void> {
+  const problem = await page.evaluate(() => {
+    const shown = (el: Element) => (el as HTMLElement).offsetParent !== null || getComputedStyle(el).position === "fixed";
+    const alert = Array.from(document.querySelectorAll('[role="alert"]')).find((a) => shown(a) && a.textContent!.trim());
+    if (alert) return `alert: ${alert.textContent!.trim().slice(0, 120)}`;
+    const text = document.body.innerText;
+    if (/Memuat data…|Loading data…/.test(text)) return "loading: data still loading";
+    return null;
+  });
+  if (problem) throw new Error(`page not ready (${problem})`);
+}
+
 export async function checkPage(page: Page, meta: { page: string; width: number; lang: Lang }): Promise<Finding[]> {
   const raw = await page.evaluate(() => {
     const out: { kind: string; selector: string; detail: string }[] = [];
