@@ -1,0 +1,13 @@
+# TRD §5.1. Coordinates are approximate, around public operating areas; not official work areas.
+note: "Batas AOI perkiraan di sekitar wilayah operasi publik; bukan wilayah kerja resmi."
+aois:
+  bjn:
+    name: "Sukowati–Bojonegoro"
+    bbox: [111.78, -7.22, 111.98, -7.06]
+    scenario: lsd_jawa
+    crs_work: 32749
+  blr:
+    name: "Cepu–Blora"
+    bbox: [111.45, -7.20, 111.65, -7.02]
+    scenario: hutan_jati
+    crs_work: 32749
