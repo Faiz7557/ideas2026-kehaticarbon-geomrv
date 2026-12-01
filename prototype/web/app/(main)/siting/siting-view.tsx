@@ -131,6 +131,8 @@ export function SitingView({ initialRunId }: { initialRunId?: string }) {
   }, [run, target]);
 
   const raster = layers.find((l) => l.kind === showLayer && l.format === "pmtiles");
+  // Run stays disabled until this AOI's cost stack is known (slow API cold starts made early clicks fail).
+  const hasCostStack = layers.some((l) => l.kind === "cost_stack");
   const maxCost = Math.max(1, ...(run?.options ?? []).map((o) => o.cost_rp));
   const headline = run && params ? sitingHeadline({ ...run, reach_m: Number(run.params.reach_m ?? reachM) }, lang) : t("Pilih target sumur, atur parameter, lalu tekan Jalankan.", "Pick a well target, set the parameters, then press Run.");
   const canPropose = me && (me.role === "perencana" || me.role === "admin") && !!run?.run_id;
@@ -168,8 +170,8 @@ export function SitingView({ initialRunId }: { initialRunId?: string }) {
             <input type="checkbox" checked={includeLsd} onChange={(e) => setIncludeLsd(e.target.checked)} className="size-4 accent-[var(--accent)]" />
             {t("Hitung biaya lahan pengganti LSD", "Price LSD replacement land")}
           </label>
-          <button type="button" onClick={runSiting} disabled={busy || !params || !target} className="h-11 w-full rounded-[10px] bg-accent text-[14px] font-semibold text-white disabled:opacity-60">
-            {busy ? t("Menghitung…", "Computing…") : t("Jalankan", "Run")}
+          <button type="button" onClick={runSiting} disabled={busy || !params || !target || !hasCostStack} className="h-11 w-full rounded-[10px] bg-accent text-[14px] font-semibold text-white disabled:opacity-60">
+            {busy ? t("Menghitung…", "Computing…") : !params || !target || !hasCostStack ? t("Memuat data…", "Loading data…") : t("Jalankan", "Run")}
           </button>
           {run?.run_id && <p className="text-[12px] text-ink-3">{t("Tersimpan", "Saved")} · <Link className="underline" href="/tasks">{t("Tugas", "Tasks")}</Link></p>}
         </section>
