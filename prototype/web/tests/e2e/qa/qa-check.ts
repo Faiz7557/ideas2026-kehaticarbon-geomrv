@@ -1,7 +1,7 @@
 // Readability checks run in the browser (spec 2026-12-01-nuansa-kontur §6, criteria 1-3 and 7).
 import type { Page } from "@playwright/test";
 
-export type Kind = "hscroll" | "clipped" | "tap" | "overlap";
+export type Kind = "hscroll" | "clipped" | "tap" | "overlap" | "space" | "legend";
 export type Lang = "id" | "en";
 export type Finding = { page: string; width: number; lang: Lang; kind: Kind; selector: string; detail: string };
 
@@ -96,6 +96,20 @@ export async function checkPage(page: Page, meta: { page: string; width: number;
     // Login landscape panel: shown from 1024 px, card stays readable.
     const land = document.querySelector('[data-qa-layer="login-landscape"]');
     const card = document.querySelector('[data-qa-layer="login-card"]');
+    // Hierarchy: a card stretched far beyond its content reads as a broken layout.
+    for (const card of Array.from(document.querySelectorAll("main section")).filter(visible)) {
+      const cs = getComputedStyle(card);
+      if (cs.borderTopWidth === "0px" || card.querySelector(".maplibregl-map")) continue;
+      const kids = Array.from(card.children).filter(visible);
+      if (!kids.length) continue;
+      const gap = card.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom) - Math.max(...kids.map((k) => k.getBoundingClientRect().bottom));
+      if (gap > 160) out.push({ kind: "space", selector: sel(card), detail: `${Math.round(gap)} px empty below content` });
+    }
+    // Every multi-series chart names its series.
+    for (const chart of Array.from(document.querySelectorAll(".recharts-wrapper")).filter(visible)) {
+      const series = chart.querySelectorAll(".recharts-bar, .recharts-line, .recharts-area").length;
+      if (series > 1 && !chart.querySelector(".recharts-legend-wrapper")) out.push({ kind: "legend", selector: sel(chart), detail: `${series} series without legend` });
+    }
     for (const img of Array.from(document.images).filter(visible)) {
       if (img.complete && img.naturalWidth === 0) out.push({ kind: "clipped", selector: sel(img), detail: `broken image ${img.getAttribute("src")}` });
     }
