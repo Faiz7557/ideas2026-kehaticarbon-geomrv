@@ -80,6 +80,10 @@ export async function checkPage(page: Page, meta: { page: string; width: number;
     }
 
     // Header texture must never sit behind header text, and only exists from 1280 px.
+    const pageTitle = document.querySelector("main header h1");
+    if (W >= 1280 && pageTitle && !Array.from(document.querySelectorAll('[data-qa-layer="header-texture"]')).some(visible)) {
+      out.push({ kind: "overlap", selector: "main header", detail: "header texture missing at >= 1280 px" });
+    }
     for (const tex of Array.from(document.querySelectorAll('[data-qa-layer="header-texture"]')).filter(visible)) {
       if (W < 1280) out.push({ kind: "overlap", selector: sel(tex), detail: "header texture visible below 1280 px" });
       for (const txt of Array.from(document.querySelectorAll("header h1, header p")).filter(visible)) {

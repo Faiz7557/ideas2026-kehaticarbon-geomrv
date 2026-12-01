@@ -75,6 +75,22 @@ body {
   background-image: repeating-linear-gradient(135deg, var(--idle-soft) 0 4px, var(--panel) 4px 8px);
 }
 
+/* Kontur frame texture: DEM contour lines as a mask, fading out towards the text column. */
+.kontur-texture {
+  background-color: var(--chrome-ink);
+  opacity: 0.18;
+  -webkit-mask-image: url(/kontur/kontur-bjn.svg), linear-gradient(to right, transparent, #000 45%);
+  mask-image: url(/kontur/kontur-bjn.svg), linear-gradient(to right, transparent, #000 45%);
+  -webkit-mask-size: 520px auto, 100% 100%;
+  mask-size: 520px auto, 100% 100%;
+  -webkit-mask-position: right center, 0 0;
+  mask-position: right center, 0 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
