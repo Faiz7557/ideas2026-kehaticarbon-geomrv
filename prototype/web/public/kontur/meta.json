@@ -1,0 +1,16 @@
+{
+  "width": 600,
+  "height": 600,
+  "bbox_wgs84": [
+    111.77962,
+    -7.17565,
+    111.88848,
+    -7.06692
+  ],
+  "interval_m": 20.0,
+  "sources": [
+    "Copernicus Sentinel-2",
+    "Copernicus DEM GLO-30"
+  ],
+  "aoi": "bjn"
+}
