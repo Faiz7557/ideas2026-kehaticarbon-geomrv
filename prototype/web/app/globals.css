@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
+/* Design Brief §5 tokens. Light theme only (Design Brief §1). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ground: #f6f5f1; --panel: #ffffff; --panel-2: #faf9f6; --rail: #ece9e2;
+  --line: rgb(24 26 28 / 0.08); --line-2: rgb(24 26 28 / 0.16);
+  --ink: #17191c; --ink-2: #46484d; --ink-3: #6e7076; --ink-4: #a2a4aa;
+  --accent: #0e5a63; --accent-soft: #ddeeef;
+  --act: #c8372d; --act-soft: #fbeae7; --act-ink: #9e2a22;
+  --plan: #b86e00; --plan-soft: #fcf1dc; --plan-ink: #7f4c00;
+  --watch: #2f62c9; --watch-soft: #e8eefb; --watch-ink: #234c9e;
+  --ok: #1e7f4c; --ok-soft: #e2f2e9; --ok-ink: #155e38;
+  --verified: #0b6f64; --verified-soft: #ddf1ee;
+  --idle: #6b6e76; --idle-soft: #eeece8;
+  --opt-0: #5a5d63; --opt-a: #4b3fc1; --opt-b: #0e8a9a; --opt-c: #a14a8c;
+  --shadow: 0 1px 2px rgb(24 26 28 / 0.05);
+  --shadow-float: 0 12px 32px -12px rgb(24 26 28 / 0.28);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-rail: var(--rail);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-act: var(--act);
+  --color-act-soft: var(--act-soft);
+  --color-act-ink: var(--act-ink);
+  --color-plan: var(--plan);
+  --color-plan-soft: var(--plan-soft);
+  --color-plan-ink: var(--plan-ink);
+  --color-watch: var(--watch);
+  --color-watch-soft: var(--watch-soft);
+  --color-watch-ink: var(--watch-ink);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-ink: var(--ok-ink);
+  --color-verified: var(--verified);
+  --color-verified-soft: var(--verified-soft);
+  --color-idle: var(--idle);
+  --color-idle-soft: var(--idle-soft);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
+  --radius-card: 14px;
+  --radius-control: 10px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  background: var(--ground);
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Demo provenance: diagonal grey hatching (Design Brief §4). */
+.hatch-demo {
+  background-image: repeating-linear-gradient(135deg, var(--idle-soft) 0 4px, var(--panel) 4px 8px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
