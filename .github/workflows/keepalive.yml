@@ -1,6 +1,7 @@
 name: keepalive
 
-# Keeps Render Free and Supabase Free awake around the final (7-9 Dec 2026 WIB). TRD §1.
+# Keeps the Render Free API (sleeps after 15 min idle) and Supabase Free awake. TRD §1.
+# One always-on free service uses ~744 of Render's 750 free instance hours per month.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -9,14 +10,9 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    env:
+      # Public URL, not a secret; the repo secret API_URL overrides it when set.
+      API_URL: ${{ secrets.API_URL || 'https://kc-api-sbwl.onrender.com' }}
     steps:
-      - name: Only on 7-9 Dec (WIB)
-        id: window
-        run: |
-          d=$(TZ=Asia/Jakarta date +%Y-%m-%d)
-          if [[ "$d" > "2026-12-06" && "$d" < "2026-12-10" ]] || [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
       - name: Ping healthz
-        if: steps.window.outputs.go == '1'
-        env:
-          API_URL: ${{ secrets.API_URL }}
-        run: curl -fsS --retry 3 --retry-delay 20 "$API_URL/v1/healthz"
+        run: curl -fsS --retry 4 --retry-delay 20 --max-time 90 "$API_URL/v1/healthz"
