@@ -4,9 +4,13 @@
 
 **Goal:** Bangun dashboard KehatiCarbon GeoMRV yang berfungsi penuh: Smart Siting (hero) di atas data geospasial publik nyata, Ledger, Ekonomi, Footprint Watch, Restoration MRV, dan halaman bukti. Live di produksi untuk final IDEAS 2026 (9 Des 2026), dengan jalur ke produk (R2).
 
-**Architecture:** Pipeline Python offline menarik data publik (STAC Planetary Computer, OSM, KLHK) → COG di Supabase Storage + tabel `ref` di Postgres/PostGIS. FastAPI menyimpan engine rumus paper sebagai fungsi murni dan melayani `/v1`. TiTiler menyajikan tile raster. Next.js 16 di Vercel me-*rewrite* `/api/*` ke FastAPI (same-origin) dan merender peta MapLibre.
+**Architecture:** Semua hosting gratis tanpa kartu kredit dan tanpa Railway (TRD §1).
+- Pipeline Python offline menarik data publik (STAC Planetary Computer, OSM, KLHK) → COG analisis + PMTiles tampilan di Supabase Storage + tabel `ref` di Postgres/PostGIS (Supabase Free).
+- Engine siting berjalan di browser (TypeScript, Web Worker, membaca COG via geotiff.js).
+- FastAPI di Render Free menyimpan engine ringan (ekonomi, ledger, watch, restorasi), memvalidasi dan menyimpan hasil siting, serta melayani `/v1`.
+- Next.js 16 di Vercel me-*rewrite* `/api/*` ke FastAPI (same-origin) dan merender peta MapLibre + PMTiles.
 
-**Tech Stack:** Python 3.12 (FastAPI, psycopg 3, rasterio, scikit-image, shapely, quantile-forest, pystac-client), Postgres 16 + PostGIS 3 (Supabase), TiTiler, Next.js 16 + React 19 + TS + Tailwind v4 + maplibre-gl 5 + Recharts, pytest, Vitest, Playwright, GitHub Actions, Railway, Vercel.
+**Tech Stack:** Python 3.12 (FastAPI, psycopg 3, shapely, pyproj; pipeline: rasterio, rio-cogeo, rio-pmtiles, quantile-forest, pystac-client), Postgres 16 + PostGIS 3 (Supabase Free), Next.js 16 + React 19 + TS + Tailwind v4 + maplibre-gl 5 + pmtiles + geotiff.js + proj4 + Recharts, pytest, Vitest, Playwright, GitHub Actions, Render Free, Vercel Hobby.
 
 **Spec:** `prototype/docs/01_PRD.md`, `02_TRD.md`, `03_APP_FLOW.md`, `04_DESIGN_BRIEF.md`, `05_BACKEND_SCHEMA.md`. Pelajaran dasar: `00_BLUEPRINT_CALIBER.md`.
 
@@ -17,11 +21,12 @@
 
 ## Global Constraints
 
-- Arsitektur B: FastAPI + PostGIS + TiTiler + Next.js. Browser tidak pernah mengakses Postgres langsung (TRD §1).
+- Arsitektur B: FastAPI + PostGIS + Next.js di hosting gratis (Vercel Hobby, Render Free, Supabase Free). Tanpa Railway dan tanpa TiTiler. Browser tidak pernah mengakses Postgres langsung (TRD §1).
+- API harus muat di 512 MB / 0,1 CPU: tanpa rasterio, scikit-image, atau numpy berat di `api/`. Tidak ada penyimpanan ke disk lokal (filesystem Render ephemeral).
 - Python 3.12; Next.js 16; React 19; TypeScript strict; Tailwind v4; maplibre-gl v5; Postgres 16 + PostGIS 3.
 - Semua geometri DB di EPSG:4326. Hitungan luas di EPSG:32749 atau `::geography`. Raster kerja 20 m (`CELL_HA = 0.04`).
 - Konstanta domain hanya dari `ref.parameter` / `ref.carbon_class` (TRD §5.5, §6.1). Tidak ada angka ajaib di kode.
-- Engine = fungsi murni di `api/app/engines/`, tanpa I/O.
+- Engine = fungsi murni tanpa I/O: Python di `api/app/engines/` (ekonomi, ledger, watch, restorasi), TypeScript di `web/lib/siting/` (siting).
 - Setiap respons angka membawa `provenance ∈ {fakta, estimasi, asumsi, demo}`. Data Demo diarsir di peta.
 - Sesi: cookie `kc_session` JWT HS256 8 jam, httpOnly, SameSite=Lax, Secure. Hash `hashlib.scrypt(n=2**14, r=8, p=1)`.
 - Bahasa UI default `id`, toggle `en`. Format angka hanya lewat `web/lib/format.ts`.
@@ -42,7 +47,9 @@
 
 | Path | Tanggung jawab |
 |---|---|
-| `infra/docker-compose.yml` | postgis 16-3.4, titiler, api untuk dev lokal |
+| `infra/docker-compose.yml` | postgis 16-3.4 + api untuk dev lokal |
+| `infra/render.yaml` | Blueprint Render: 1 web service Docker `kc-api`, `plan: free`, `healthCheckPath: /v1/healthz` |
+| `.github/workflows/keepalive.yml` | Cron tiap 10 menit, hanya 7–9 Des, `curl` ke `/v1/healthz` (Render + Supabase tetap bangun) |
 | `db/migrations/001..003_*.sql` | DDL `05_BACKEND_SCHEMA` §2–4 |
 | `db/seed/01x_*.sql` | Data referensi dari dokumen |
 | `api/app/main.py` | App FastAPI, router mount, error handler, logging JSON |
@@ -50,8 +57,10 @@
 | `api/app/db.py` | Pool psycopg, helper `fetch_one/fetch_all/execute` |
 | `api/app/auth.py` · `deps.py` | Hash, JWT, cookie · `current_user`, `require_role(*roles)` |
 | `api/app/engines/units.py` | `annuity`, `CELL_HA`, `CO2_PER_C`, konversi |
-| `api/app/engines/{economics,ledger,siting,watch,restoration}.py` | Rumus paper (TRD §6) |
-| `api/app/cog_cache.py` | Unduh COG aktif ke `/tmp/kc-cache`, baca jendela |
+| `api/app/engines/{economics,ledger,watch,restoration}.py` | Rumus paper (TRD §6) |
+| `api/app/siting_check.py` | Validasi invarian hasil siting dari klien (TRD §6.2.1) |
+| `web/lib/siting/*` · `web/workers/siting.worker.ts` | Engine siting TS + worker (TRD §6.2) |
+| `web/scripts/precompute-siting.ts` | Node: fixture siting untuk seed & retrospektif |
 | `api/app/params.py` | Muat `ref.parameter` + `ref.carbon_class` (cache proses) |
 | `api/app/routers/*.py` | Satu router per sumber daya (TRD §7) |
 | `api/app/ai/{facts,rules,writer}.py` | Penulis AI (TRD §8) |
@@ -67,11 +76,14 @@
 
 ## §0 Prasyarat manusia (pengguna, sebelum Task 0.6)
 
-- [ ] Buat proyek **Supabase** (region Singapore). Aktifkan ekstensi PostGIS. Buat bucket `cogs` (publik) dan `evidence` (privat).
-- [ ] Buat akun **Railway** (paket Hobby, ±US$5/bln). Alternatif: Fly.io.
-- [ ] Buat proyek **Vercel** yang tertaut ke repo GitHub, dengan root `prototype/web`.
+Semua gratis dan tanpa kartu kredit. Login cukup memakai akun GitHub.
+
+- [ ] Buat proyek **Supabase Free** (region Singapore). Aktifkan ekstensi PostGIS. Buat bucket `cogs` (publik) dan `evidence` (privat).
+- [ ] Buat akun **Render** (login GitHub). Buat *Blueprint* dari repo dengan `prototype/infra/render.yaml` (layanan `kc-api`, plan Free).
+- [ ] Buat proyek **Vercel Hobby** yang tertaut ke repo GitHub, dengan root `prototype/web`.
 - [ ] (Opsional) Buat akun **Earthdata Login** untuk GEDI. Pipeline tetap jalan tanpa GEDI.
-- [ ] Isi env di dashboard Railway/Vercel sesuai TRD §4. **`OPENAI_API_KEY` diisi sendiri di Railway, tidak dikirim lewat chat.**
+- [ ] Isi env di dashboard Render (Environment) dan Vercel sesuai TRD §4. **`OPENAI_API_KEY` diisi sendiri di Render, tidak dikirim lewat chat.**
+- [ ] (Cadangan hari H) Pasang `cloudflared` di laptop demo. Quick tunnel tidak butuh akun.
 - [ ] Unduh 1× tile ESA CCI Biomass yang mencakup Jawa Timur ke `pipeline/data/cci/` (link di TRD §5.2), atau delegasikan ke Task 1.4.
 
 ---
@@ -84,9 +96,9 @@
 - Create: `prototype/infra/docker-compose.yml`, `prototype/.gitignore`, `prototype/docs/DECISIONS.md`, `prototype/api/pyproject.toml`, `prototype/pipeline/pyproject.toml`, `prototype/web/` (via `create-next-app`, TS, Tailwind, App Router, tanpa src dir), `.github/workflows/prototype-ci.yml`
 
 **Interfaces:**
-- Produces: `docker compose -f prototype/infra/docker-compose.yml up -d` menyalakan `db` (postgis/postgis:16-3.4, port 5432, db `kc`) dan `titiler` (port 8081, volume `../pipeline/out:/data:ro`). Juga tersedia job CI `api`, `pipeline`, dan `web`.
+- Produces: `docker compose -f prototype/infra/docker-compose.yml up -d` menyalakan `db` (postgis/postgis:16-3.4, port 5432, db `kc`) dan `api` (port 8000). Juga tersedia job CI `api`, `pipeline`, dan `web` (web menjalankan Vitest). Untuk dev lokal, PMTiles/COG disajikan dari `pipeline/out` dengan `npx serve --cors -l 8081 pipeline/out`.
 
-- [ ] **Step 1:** Tulis compose dan pyproject. Isi dependensi api: fastapi, uvicorn[standard], pydantic-settings, psycopg[binary,pool], PyJWT, httpx, numpy, rasterio, scikit-image, scipy, shapely, pyproj, python-multipart. Dev: pytest, ruff. Isi dependensi pipeline: TRD §3.
+- [ ] **Step 1:** Tulis compose dan pyproject. Isi dependensi api **ringan** (target image < 300 MB, RAM idle < 200 MB): fastapi, uvicorn[standard], pydantic-settings, psycopg[binary,pool], PyJWT, httpx, shapely, pyproj, python-multipart. Dev: pytest, ruff. Isi dependensi pipeline: TRD §3. Web: `maplibre-gl pmtiles geotiff proj4 recharts`, dev `vitest tsx @playwright/test`.
 - [ ] **Step 2:** Jalankan `docker compose up -d db`, lalu `docker compose exec db psql -U postgres -d kc -c "select postgis_version()"`. Expected: satu baris versi `3.x`.
 - [ ] **Step 3:** CI: ruff + pytest untuk api/pipeline (service postgis), lalu `npm ci && npm run lint && npm run build` untuk web. Push branch, CI harus hijau.
 - [ ] **Step 4:** Isi `DECISIONS.md` dengan entri pertama "2026-12-01 Arsitektur B dipilih pengguna; hero Smart Siting; UI ID+EN". Commit `chore: scaffold prototype workspace`.
@@ -142,7 +154,7 @@
   - `test_login_rate_limited_after_10_per_min` (429)
   - `test_error_shape` (`{"error":{"code":"unauthorized",...}}`)
 - [ ] **Step 2:** Jalankan → FAIL.
-- [ ] **Step 3:** Implementasi sesuai Global Constraints. Rate limit memakai dict in-memory per IP. `# ponytail: rate limit in-memory per instance; pindah ke Redis/DB bila >1 replika.` `/healthz` mengecek `select 1` dan keberadaan cache COG (boleh `false` sebelum Task 2.1).
+- [ ] **Step 3:** Implementasi sesuai Global Constraints. Rate limit memakai dict in-memory per IP. `# ponytail: rate limit in-memory per instance; pindah ke Redis/DB bila >1 replika.` `/healthz` hanya mengecek `select 1` (dipakai keepalive dan health check Render).
 - [ ] **Step 4:** Tes → PASS. `docker build api` sukses. Commit `feat(api): skeleton, demo auth, healthz`.
 
 ### Task 0.5: Web skeleton · Agen: **S**
@@ -177,17 +189,21 @@
 ### Task 0.6: Deploy skeleton end-to-end · Agen: **S** (+ pengguna untuk akun) · Gerbang **G0** oleh **O**
 
 **Files:**
-- Create: `infra/railway/api.json`, `infra/railway/titiler.json` **[bebas format sesuai Railway]**, `pipeline/scripts/upload_test_cog.py`
+- Create: `infra/render.yaml`, `.github/workflows/keepalive.yml`, `pipeline/scripts/upload_test_layers.py`
 
 **Interfaces:**
-- Produces: URL produksi web/api/titiler di `DECISIONS.md`. Satu COG uji `cogs/test/worldcover_sample.tif`.
+- Produces:
+  - URL produksi web (Vercel) dan api (Render) di `DECISIONS.md`.
+  - Satu PMTiles uji `cogs/test/worldcover_sample.pmtiles` dan satu COG uji `cogs/test/cost_sample.tif`.
+  - `keepalive.yml`: `on: schedule: cron "*/10 * * * *"`. Job hanya jalan bila tanggal WIB 7–9 Des (cek `date` di step), dan memanggil `curl -fsS $API_URL/v1/healthz`. `API_URL` disimpan di GitHub secret.
 
-- [ ] **Step 1:** Deploy api (Dockerfile) dan titiler (image resmi, tag dipin) ke Railway. Jalankan migrasi + seed ke Supabase. Deploy web ke Vercel dengan env `API_URL` dan `TITILER_URL`.
-- [ ] **Step 2:** Unggah COG uji kecil (potongan WorldCover). Tampilkan sebagai lapisan raster sementara di `/siting` placeholder.
+- [ ] **Step 1:** Deploy api ke Render lewat Blueprint (`render.yaml`: `type: web`, `runtime: docker`, `plan: free`, `dockerfilePath: prototype/api/Dockerfile`, `healthCheckPath: /v1/healthz`). Jalankan migrasi + seed ke Supabase dari laptop. Deploy web ke Vercel dengan env `API_URL` dan `NEXT_PUBLIC_COG_BASE_URL`.
+- [ ] **Step 2:** Unggah PMTiles dan COG uji kecil. Tampilkan PMTiles sebagai lapisan sementara di `/siting` placeholder. Baca satu jendela COG di browser dengan `geotiff.js` (cek CORS + `206 Partial Content`).
 - [ ] **Step 3:** Verifikasi:
-  - `curl https://<web>/api/v1/healthz` → `{"db":true,...}`
+  - `curl https://<web>/api/v1/healthz` → `{"db":true}`
   - Login raka di produksi → shell tampil.
-  - Tile tampil.
+  - Tile PMTiles tampil, dan jendela COG terbaca.
+  - Ukur cold start Render (tunggu > 15 menit, lalu panggil healthz) dan catat di DECISIONS.
 - [ ] **Step 4 (O):** Jalankan checklist G0 di AGENTS.md §5. Catat URL di `DECISIONS.md`. Commit `chore(infra): production skeleton`.
 
 ---
@@ -247,25 +263,28 @@
 - [ ] **Step 2:** Jalankan → FAIL. **Step 3:** Implementasi Persamaan 4. Kunci payback: `"1:1_alami"`, `"1:1_tanam"`, `"3:1_tanam"`.
 - [ ] **Step 4:** Tes → PASS. Commit `feat(engine): well carbon ledger reproduces paper Table III`.
 
-### Task 1.8: `siting` · Agen: **S** (O membaca diff penuh)
+### Task 1.8: `siting` (TypeScript, berjalan di browser dan Node) · Agen: **S** (O membaca diff penuh)
 
 **Files:**
-- Create: `api/app/engines/siting.py`, `api/tests/engines/test_siting.py`, `api/tests/engines/synthetic.py`
+- Create: `web/lib/siting/{types,heap,mcp,engine,cog-window}.ts`, `web/lib/siting/synthetic.ts`, `web/lib/siting/engine.test.ts`, `web/lib/siting/mcp.test.ts`, `web/workers/siting.worker.ts`, `web/scripts/precompute-siting.ts`
 
 **Interfaces:**
-- Consumes: `units.*`.
+- Consumes: `GET /v1/params` (struktur `ref.parameter` + `ref.carbon_class`). Fungsi `annuity` diport ke `types.ts`, dengan uji paritas terhadap nilai Python `annuity(10, 0.1) = 6.1446` (±1e-4).
 - Produces:
-  - `CostStack(in_forest, in_lsd, co2_loss_t_ha, bio_index, slope_deg, hard_constraint, road_mask, class_id: np.ndarray; transform: Affine; crs: str; class_names: list[str])`
-  - `Prices(pnbp_rp_ha_yr, permit_years, discount, carbon_rp_t, lsd_ratio, land_rp_ha, v_bio_rp_ha, constr_rp_ha, max_slope_deg)`
-  - `SitingParams(target_xy: tuple[float, float], reach_m=1500, pad_ha=2.5, road_width_m=10, road_search_m=3000, include_lsd=True, include_forest=True, conventional_rule: Literal['nearest','nearest_lsd80']='nearest', diesel_t: float = 0.0)`
-  - `cell_cost_rp_ha(stack, prices, params) -> np.ndarray`
-  - `run_siting(stack, prices, params) -> SitingResult`
-  - `SitingResult(status, options: list[SiteOption], rejected_counts: dict[str, int], already_optimal: bool, compute_ms: int, engine_version: str)`
-  - `SiteOption(rank, label: Literal['K','A','B','C'], pad_xy: list, road_xy: list|None, area_total_ha, area_forest_ha, area_lsd_ha, area_by_class: dict, co2_loss_t, well_debt_t, cost_rp, cost_components: dict, road_length_m, dist_to_target_m)`
-  - `class_names` dibaca dari `code` seed `ref.carbon_class` (TRD §5.5)
-  - Koordinat masih dalam CRS raster. Konversi ke 4326 dilakukan di router.
+  - `type CostStack = {inForest, inLsd, co2LossTHa, bioIndex, slopeDeg, hardConstraint, roadMask, classId: Float32Array|Uint8Array; width: number; height: number; originX: number; originY: number; cellM: 20; epsg: 32749}`
+  - `type Prices = {pnbpRpHaYr, permitYears, discount, carbonRpT, lsdRatio, landRpHa, vBioRpHa, constrRpHa, maxSlopeDeg}`
+  - `type SitingParams = {targetXY: [number, number], reachM=1500, padHa=2.5, roadWidthM=10, roadSearchM=3000, includeLsd=true, includeForest=true, conventionalRule: 'nearest'|'nearest_lsd80'='nearest', dieselT=0}`
+  - `cellCostRpHa(stack, prices, params): Float64Array`
+  - `mcp(costs: Float64Array, w: number, h: number, sources: Uint8Array): {cum: Float64Array, prev: Int32Array}` dan `traceback(prev, idx): number[]`
+  - `runSiting(stack, prices, params, classNames: string[]): SitingResult`
+  - `type SitingResult = {status: 'ok'|'no_feasible_site', options: SiteOption[], rejectedCounts: Record<string, number>, alreadyOptimal: boolean, computeMs: number, engineVersion: string}`
+  - `type SiteOption = {rank, label: 'K'|'A'|'B'|'C', padXY: [number, number][], roadXY: [number, number][]|null, areaTotalHa, areaForestHa, areaLsdHa, areaByClass: Record<string, number>, co2LossT, wellDebtT, costRp, costComponents: Record<'pnbp'|'karbon'|'lsd'|'bio'|'konstruksi', number>, roadLengthM, distToTargetM}`
+  - `readCostWindow(url: string, centerXY: [number, number], radiusM: number): Promise<CostStack>` di `cog-window.ts` (geotiff.js, aman di browser dan Node)
+  - Worker: pesan `{aoi, targetLonLat, params, prices, classNames, costStackUrl}` → `{result: SitingResult (geometri 4326)}` atau `{error: 'target_outside_aoi'|...}`
+  - `npx tsx scripts/precompute-siting.ts --targets T-02,T-03,T-04,R-01 --out ../db/seed/siting_fixtures.json` (R-01 memakai `conventionalRule='nearest_lsd80', padHa=3.5`)
+  - `classNames` dibaca dari `code` di `ref.carbon_class` (TRD §5.5)
 
-- [ ] **Step 1:** `synthetic.py` membuat stack 200×200 sel 20 m: setengah barat hutan (`co2_loss` = (100,4−3)·44/12, `in_forest=1`), setengah timur tegalan, jalan di baris paling selatan, blok permukiman 20×20 di tengah, dan target di tengah. Tulis tes:
+- [ ] **Step 1:** `synthetic.ts` membuat stack 200×200 sel 20 m: setengah barat hutan (`co2_loss` = (100,4−3)·44/12, `in_forest=1`), setengah timur tegalan, jalan di baris paling selatan, blok permukiman 20×20 di tengah, dan target di tengah. Tulis tes:
   - `test_best_option_avoids_forest`: rank 1 `area_forest_ha == 0`
   - `test_conventional_is_nearest_valid`
   - `test_constraint_cells_never_in_pad`
@@ -281,10 +300,17 @@
   - `test_new_road_area_counted_once` (sel jalur di dalam pad tidak dihitung ulang)
   - `test_nearest_lsd80_rule` (rank 0 ≥ 80% `in_lsd`; tanpa kandidat seperti itu → `no_feasible_site`)
   - `test_labels_K_A_B_C_and_well_debt_includes_diesel`
-  - `test_runtime_under_3s_on_900x900`
-- [ ] **Step 2:** Jalankan → FAIL.
-- [ ] **Step 3:** Implementasi algoritma TRD §6.2 langkah 1–8, termasuk aturan biaya jalan langkah 4. Pakai `scipy.ndimage.uniform_filter`/integral image untuk jumlah footprint, `maximum_filter` untuk mask terlarang, `skimage.graph.MCP_Geometric(costs).find_costs(starts=road_cells)` untuk jalan, dan `traceback` hanya untuk opsi tampil. NMS 300 m. Sertakan komentar `ponytail:` dari TRD §6.2.4.
-- [ ] **Step 4:** Tes → PASS. Commit `feat(engine): smart siting on cost surface with LCP access roads`.
+  - `test_runtime_under_3s_on_900x900` (Node, mesin CI)
+  - `mcp.test.ts`: `mcp_matches_bruteforce_on_10x10` (Dijkstra vs Bellman-Ford referensi), `diagonal_step_costs_sqrt2`, `infinite_cells_unreachable`
+  Nama tes Vitest = nama di atas dalam bentuk `it('...')`.
+- [ ] **Step 2:** `npx vitest run lib/siting` → FAIL.
+- [ ] **Step 3:** Implementasi algoritma TRD §6.2 langkah 1–8, termasuk aturan biaya jalan langkah 4:
+  - Integral image untuk jumlah footprint dan untuk mask terlarang (jumlah > 0 = gugur).
+  - `mcp` memakai binary heap di `heap.ts` (Float64 key, Int32 index).
+  - `traceback` hanya untuk opsi tampil. NMS 300 m.
+  - Sertakan komentar `ponytail:` dari TRD §6.2 langkah 4.
+  - Worker memakai `proj4` untuk 4326 ↔ 32749.
+- [ ] **Step 4:** Tes → PASS. `npx tsx scripts/precompute-siting.ts` pada stack sintetis menulis JSON valid. Commit `feat(siting): client-side smart siting engine with LCP access roads`.
 
 ### Task 1.9: `watch` + `restoration` · Agen: **S**
 
@@ -364,16 +390,18 @@
 **Interfaces:**
 - Produces:
   - `out/<aoi>/cost_stack.tif` float32, band persis: `["in_forest","in_lsd","co2_loss_t_ha","bio_index","slope_deg","hard_constraint","road_mask","class_id"]`
-  - `export.run(aoi)` → COG di bucket `cogs/<aoi>/<kind>-<version>.tif`
-  - `load.run(aoi)` → upsert `ref.aoi`, `ref.raster_layer` (aktif), `ref.zone`, `ref.road`, `ref.data_source`
+  - `export.run(aoi)` → `cogs/<aoi>/cost_stack-<version>.tif` dan `cogs/<aoi>/inspect-<version>.tif` (COG), plus `cogs/<aoi>/<kind>-<version>.pmtiles` untuk lapisan tampilan (TRD §5.3 `export`)
+  - `load.run(aoi)` → upsert `ref.aoi`, `ref.raster_layer` (aktif, `format`, `url`, `legend`), `ref.zone`, `ref.road`, `ref.data_source`
 
 - [ ] **Step 1:** Tulis tes:
   - `test_bio_index_formula` (TRD §6.1.1, nilai `nat` persis)
   - `test_hard_constraint_includes_settlement_buffer_100m_water_slope`
   - `test_band_order_contract` (nama band persis seperti di atas)
   - `test_cog_valid` (`rio_cogeo.cog_validate` True)
-- [ ] **Step 2–3:** FAIL → implementasi. Upload memakai `SUPABASE_SERVICE_KEY` dari env.
-- [ ] **Step 4:** Jalankan `python -m kcpipe all --aoi all` (fetch sudah ada). Cek `select kind, cog_url from ref.raster_layer where is_active` ≥ 10 baris per AOI. Commit `feat(pipeline): cost stack, COG export, DB load`.
+  - `test_pmtiles_header_zoom_8_15_png` (baca header dengan pustaka `pmtiles` Python)
+  - `test_colormap_matches_design_brief` (warna stop carbon `#F5F1E3 → #1D5C3C`)
+- [ ] **Step 2–3:** FAIL → implementasi. Upload memakai `SUPABASE_SERVICE_KEY` dari env. Bucket `cogs` diberi CORS `GET, HEAD` dan header `Range` untuk asal `*` (cek manual: `curl -I -H "Range: bytes=0-99" <url>` → `206`).
+- [ ] **Step 4:** Jalankan `python -m kcpipe all --aoi all` (fetch sudah ada). Cek `select kind, format, url from ref.raster_layer where is_active` ≥ 9 baris per AOI. Commit `feat(pipeline): cost stack COG, display PMTiles, DB load`.
 
 ### Task 1.4: Model AGB v0 + gerbang validasi · Agen: **S**
 
@@ -408,7 +436,7 @@
   - `test_targets_have_mixed_classes_within_1500m` (≥ 2 kelas karbon)
   - `test_targets_not_in_constraint`
   - `test_targets_deterministic_seed_2026`
-  - `test_t04_rank1_pad_within_50m_of_forest` (syarat demo Watch, TRD §5.4)
+  - `test_t04_within_300m_of_forest_edge` (syarat demo Watch. Syarat akhir "tepi izin opsi A ≤ 50 m dari hutan" diverifikasi `precompute-siting.ts` di Gerbang G1)
   - `test_r01_has_lsd80_candidate_within_1500m`
   - `test_change_threshold_minus3db_and_min_area_0_1ha` (raster sintetis)
 - [ ] **Step 2–4:** FAIL → implementasi (TRD §5.4, §6.5) → PASS. Jalankan kedua AOI. Commit `feat(pipeline): demo targets, retro target, S1 change candidates`.
@@ -419,40 +447,43 @@
   - `pytest api/tests/engines -v`
   - `pytest pipeline/tests -v`
   - `rio cogeo validate` untuk semua COG aktif
-  - skrip kecil yang menjalankan `run_siting` pada `T-01` dan `T-04` dengan stack nyata dari cache, lalu mencetak `compute_ms` dan ringkasan opsi
+  - `npx vitest run lib/siting`
+  - `npx tsx scripts/precompute-siting.ts --targets T-01,T-02,T-03,T-04,R-01 --out ../db/seed/siting_fixtures.json` terhadap COG produksi, lalu cetak `computeMs`, ringkasan opsi, dan jarak tepi izin opsi A T-04 ke hutan
 - [ ] **O** memeriksa:
   - Reproduksi Tabel III/V hijau.
   - Opsi siting nyata masuk akal: Δ positif, dan tidak ada *pad* di permukiman.
-  - `compute_ms` ≤ 3.000.
+  - `computeMs` ≤ 3.000 di laptop demo.
+  - Opsi A T-04 ≤ 50 m dari hutan. Bila tidak, O memilih T-05/T-06 sebagai sumur seed `blr` dan mencatatnya di DECISIONS.
   - Bila T-01/T-04 tidak menunjukkan trade-off, O memilih target lain dan mencatatnya di DECISIONS.
 
 ---
 
 ## M2 — Hero Smart Siting (4–5 Des) · Gerbang G2
 
-### Task 2.1: Router data + siting + cache COG · Agen: **S**
+### Task 2.1: Router data + penyimpanan siting · Agen: **S**
 
 **Files:**
-- Create: `api/app/{cog_cache,params}.py`, `api/app/routers/{aoi,layers,zones,point,targets,siting}.py`, `api/tests/routers/test_siting_api.py`, `api/tests/routers/test_layers_api.py`
+- Create: `api/app/{params,siting_check}.py`, `api/app/routers/{aoi,layers,params,zones,targets,siting}.py`, `api/tests/routers/test_siting_api.py`, `api/tests/routers/test_layers_api.py`, `api/tests/test_siting_check.py`
 
 **Interfaces:**
-- Consumes: `run_siting`, `CostStack`, `Prices`, `SitingParams` (Task 1.8); tabel `ref.*`; `require_role`.
+- Consumes: bentuk `SitingResult` (Task 1.8, JSON snake_case); tabel `ref.*`; `require_role`.
 - Produces:
-  - Endpoint TRD §7 untuk aoi/layers/zones/point/targets/siting.
-  - `cog_cache.window(aoi_id, kind, center_xy, radius_m) -> (arrays, transform)`
-  - `params.prices(overrides: dict) -> Prices`
-  - Respons `POST /v1/siting/runs`: `{run_id, status, already_optimal, rejected_counts, compute_ms, carbon_source:'frl_class', diesel_t, options:[{rank, label, pad: GeoJSON, road: GeoJSON|null, area_total_ha, area_forest_ha, area_lsd_ha, area_by_class, co2_loss_t, well_debt_t, cost_rp, cost_components, road_length_m, dist_to_target_m, delta_vs_conventional:{co2_t, debt_pct, cost_rp, area_forest_ha, area_lsd_ha}}], provenance:{areas:'estimasi', cost:'asumsi', zones_lsd:'demo'}}`. Nilai `debt_pct` = (K.well_debt_t − X.well_debt_t)/K.well_debt_t (TRD §6.2). Router mengisi `diesel_t` dari `ref.parameter`
+  - Endpoint TRD §7 untuk aoi/layers/params/zones/zones-at/targets/siting.
+  - `siting_check.validate(result: dict, target, aoi_geom, zones, diesel_t: float) -> list[str]` (daftar invarian gagal; kosong = sah; TRD §6.2.1)
+  - `params.load() -> dict` (cache proses)
+  - Body `POST /v1/siting/runs` = `{target_id, params, result}`, dengan `result` = `SitingResult` dari worker (geometri 4326).
+  - Respons: `{run_id, status, already_optimal, rejected_counts, compute_ms, carbon_source:'frl_class', diesel_t, options:[{rank, label, pad: GeoJSON, road: GeoJSON|null, area_total_ha, area_forest_ha, area_lsd_ha, area_by_class, co2_loss_t, well_debt_t, cost_rp, cost_components, road_length_m, dist_to_target_m, delta_vs_conventional:{co2_t, debt_pct, cost_rp, area_forest_ha, area_lsd_ha}}], provenance:{areas:'estimasi', cost:'asumsi', zones_lsd:'demo'}}`. Nilai `debt_pct` = (K.well_debt_t − X.well_debt_t)/K.well_debt_t (TRD §6.2). Router mengisi `diesel_t` dari `ref.parameter`
 
-- [ ] **Step 1:** Tulis tes (DB uji + stack sintetis yang ditulis ke cache temp):
-  - `test_run_persists_run_and_options`
+- [ ] **Step 1:** Tulis tes (DB uji + fixture `SitingResult` sah dari `db/seed/siting_fixtures.json` versi sintetis):
+  - `test_run_persists_run_and_options` (`computed_by='client'`)
   - `test_delta_vs_conventional_signs`
   - `test_verifikator_cannot_run_403`
   - `test_target_outside_aoi_422` (Review Focus #1)
-  - `test_target_near_edge_clips_window`
-  - `test_layers_returns_titiler_urls`: URL memuat `cog_url` ter-encode dan `rescale`
-  - `test_point_query_returns_class_and_zones`
-- [ ] **Step 2–3:** FAIL → implementasi. Cache diunduh saat startup (`lifespan`) untuk layer `cost_stack` aktif. Hasil disimpan di tabel `app.siting_run` + `app.siting_option`, dengan geometri dikonversi ke 4326 (`pyproj.Transformer`).
-- [ ] **Step 4:** PASS. Commit `feat(api): siting, layers, zones, point endpoints`.
+  - `test_tampered_result_rejected_422`: satu tes per invarian TRD §6.2.1 (pad di luar jangkauan, luas tidak konsisten, komponen tidak menjumlah, diesel salah, label ganda, pad di permukiman)
+  - `test_layers_returns_pmtiles_and_cog_urls` (format, url, legend)
+  - `test_zones_at_point`
+- [ ] **Step 2–3:** FAIL → implementasi (shapely + pyproj, tanpa raster). Hasil disimpan di `app.siting_run` + `app.siting_option`.
+- [ ] **Step 4:** PASS. Commit `feat(api): siting persistence with invariant checks, layers, zones`.
 
 ### Task 2.2: Komponen peta · Agen: **S**
 
@@ -463,9 +494,13 @@
 - Consumes: `GET /v1/layers`, `GET /v1/zones`.
 - Produces: `<GeoMap aoi layers zones features selectedId onPick(lonlat) onSelect(id)/>`. `features` = array `{id, kind:'pad'|'road'|'target'|'alert', color, geojson, dashed?}`.
 
-- [ ] **Step 1:** Tulis tes Playwright `map loads raster tile and zone legend`: login, buka `/baseline`, tunggu request tile TiTiler 200, lalu pastikan legenda memuat "LSD (Demo)".
-- [ ] **Step 2–3:** FAIL → implementasi kartografi sesuai Design Brief §5.2. Arsiran Demo memakai `fill-pattern` dari gambar kanvas yang didaftarkan `map.addImage`. Komponen dimuat `dynamic(() => import(...), {ssr:false})`. Atribusi wajib ditampilkan.
-- [ ] **Step 4:** PASS. Commit `feat(web): MapLibre geo map with TiTiler layers and demo hatching`.
+- [ ] **Step 1:** Tulis tes Playwright `map loads raster tile and zone legend`: login, buka `/baseline`, tunggu request range ke `.pmtiles` berstatus 206, lalu pastikan legenda memuat "LSD (Demo)".
+- [ ] **Step 2–3:** FAIL → implementasi kartografi sesuai Design Brief §5.2.
+  - Panggil `maplibregl.addProtocol('pmtiles', new Protocol().tile)` sekali di root.
+  - Arsiran Demo memakai `fill-pattern` dari gambar kanvas yang didaftarkan `map.addImage`.
+  - Komponen dimuat `dynamic(() => import(...), {ssr:false})`.
+  - Atribusi wajib ditampilkan.
+- [ ] **Step 4:** PASS. Commit `feat(web): MapLibre geo map with PMTiles layers and demo hatching`.
 
 ### Task 2.3: Halaman `/siting` · Agen: **S**
 
@@ -473,7 +508,7 @@
 - Create: `web/app/(main)/siting/{page,controls,option-card,cost-bar,math-panel,headline}.tsx`, `web/app/(main)/siting/runs/[id]/page.tsx`, `web/lib/headline.ts`, `web/lib/headline.test.ts`
 
 **Interfaces:**
-- Consumes: `POST/GET /v1/siting/runs`, `GET /v1/targets`, `<GeoMap/>`, komponen UI.
+- Consumes: `web/workers/siting.worker.ts` (Task 1.8), `GET /v1/params`, `POST/GET /v1/siting/runs`, `GET /v1/targets`, `<GeoMap/>`, komponen UI. Alur: **Jalankan** → worker menghitung → hasil tampil langsung → POST hasil ke API → URL berganti ke `/siting/runs/[id]`. Bila POST gagal, hasil tetap tampil dengan banner "Belum tersimpan" + tombol coba lagi.
 - Produces: `sitingHeadline(result, lang): string`.
 
 - [ ] **Step 1:** Tulis tes Vitest:
@@ -509,7 +544,7 @@
 ### Gerbang G2 · Agen: **O**
 
 - [ ] Jalankan langkah 0:00–2:30 App Flow §6 di produksi secara manual. Hasilnya: proposal → disetujui → sumur `planned` terlihat di DB.
-- [ ] Bila siting > 3 detik di Railway, putuskan: naikkan instance, atau kurangi `road_search_m` default ke 2.000 (catat di DECISIONS).
+- [ ] Bila siting > 3 detik di laptop demo, putuskan: kurangi `road_search_m` default ke 2.000, atau prefetch jendela COG saat halaman dibuka (catat di DECISIONS).
 
 ---
 
@@ -559,7 +594,7 @@ Keempat tugas bisa paralel. Masing-masing hanya menyentuh router dan folder hala
   - `test_trust_contains_all_seeded_parameters`
   - `test_gate_card_states_reference_is_not_field_plots`: string `reference` diteruskan
   - `test_kehati_factor_29_to_41`: rasio reanalisis/kajian Jombang ≈ 29, Blitar ≈ 41 (dihitung dari `stock_tc_*`, toleransi ±1)
-- [ ] **Step 2–4:** FAIL → implementasi. Kartu jebakan memakai format "temuan → yang akan rusak → yang kami lakukan" (pola caliber). `/baseline` menampilkan toggle lapisan + pixel inspector (`GET /v1/point`) + kartu gerbang. → PASS. Commit `feat: trust and carbon baseline pages`.
+- [ ] **Step 2–4:** FAIL → implementasi. Kartu jebakan memakai format "temuan → yang akan rusak → yang kami lakukan" (pola caliber). `/baseline` menampilkan toggle lapisan + pixel inspector (klien membaca COG `inspect` via `geotiff.js` + `GET /v1/zones/at`) + kartu gerbang. → PASS. Commit `feat: trust and carbon baseline pages`.
 
 ### Task 3.4: Retrospektif · Agen: **S**
 
@@ -567,14 +602,14 @@ Keempat tugas bisa paralel. Masing-masing hanya menyentuh router dan folder hala
 - Create: `api/app/routers/retro.py`, `api/tests/routers/test_retro.py`, `web/app/(main)/retro/page.tsx`
 
 **Interfaces:**
-- Consumes: `run_siting`; target `R-01`.
-- Produces: `GET /v1/retro` → `{actual: SiteOption, optimized: SiteOption, delta, label:'Rekonstruksi ilustratif; koordinat sumur asli tidak publik.'}`. Hasilnya di-cache di memori proses.
+- Consumes: `db/seed/siting_fixtures.json` entri `R-01` (dibuat `precompute-siting.ts`, Task 1.8, dengan `conventionalRule='nearest_lsd80'`, `padHa=3.5`). Seed memuatnya ke `app.siting_run` dengan `computed_by='precompute'`.
+- Produces: `GET /v1/retro` → `{actual: SiteOption, optimized: SiteOption, delta, label:'Rekonstruksi ilustratif; koordinat sumur asli tidak publik.'}`. Data dibaca dari run R-01 yang tersimpan, tanpa hitung ulang di server.
 
 - [ ] **Step 1:** Tulis tes:
   - `test_actual_is_3_5ha_and_mostly_lsd` (|luas − 3,5| ≤ 0,15 ha, ≥ 80% di LSD-Demo, via `conventional_rule='nearest_lsd80'`)
   - `test_optimized_reduces_lsd_area`
   - `test_label_present`
-- [ ] **Step 2–4:** FAIL → implementasi (TRD §5.4 retrospektif: `pad_ha=3.5`) → PASS. Commit `feat: phase-0 retrospective page`.
+- [ ] **Step 2–4:** FAIL → implementasi (TRD §5.4 retrospektif; opsi `actual` = rank 0, `optimized` = rank 1) → PASS. Commit `feat: phase-0 retrospective page`.
 
 ### Gerbang G3 · Agen: **O** (+ **H** menjalankan checklist Design Brief §10 untuk 4 halaman ini)
 
@@ -665,6 +700,7 @@ Keempat tugas bisa paralel. Masing-masing hanya menyentuh router dan folder hala
 - Create: `db/seed/030_demo_state.py`, `api/app/routers/{admin,export}.py`, `api/tests/routers/test_admin_export.py`
 
 **Interfaces:**
+- Consumes: `db/seed/siting_fixtures.json` (Gerbang G1, entri T-02, T-03, T-04, R-01). Seed hanya membaca JSON dan menulis DB, tanpa hitung raster. Dengan begitu reset tetap jalan di Render 0,1 CPU.
 - Produces:
   - `POST /v1/admin/reset-demo` (admin) → state Schema §5
   - `GET /v1/export/siting/{run_id}.geojson|.csv`
@@ -714,6 +750,8 @@ Keempat tugas bisa paralel. Masing-masing hanya menyentuh router dan folder hala
 ### Task 5.4: Freeze · Agen: **O** (+ pengguna)
 
 - [ ] Isi X/Y/Z di naskah demo (App Flow §6) dari run produksi T-01 setelah reset.
+- [ ] Aktifkan `keepalive.yml` (7–9 Des). Pastikan `/v1/healthz` hijau dari dua jaringan berbeda.
+- [ ] Gladi **cadangan tanpa Render**: jalankan API lokal + `cloudflared tunnel --url http://localhost:8000`, set `API_URL` Vercel ke URL tunnel di *preview deployment*, lalu jalankan E2E sekali. Catat langkahnya di DECISIONS.
 - [ ] Pengguna merekam **video cadangan** jalur demo (layar + suara).
 - [ ] Tag rilis `prototype-r1`. Catat URL dan versi data (`ref.raster_layer.version`) di DECISIONS.
 
@@ -737,8 +775,19 @@ Keempat tugas bisa paralel. Masing-masing hanya menyentuh router dan folder hala
 | Data resmi | Poligon PPKH/KKPR dan LSD dari SKK Migas/ATR-BPN; koordinat sumur; ganti semua `provenance='demo'` |
 | Kalibrasi lapangan | 60 plot SNI 7724 (Kehati + WK); gerbang validasi terhadap plot, bukan CCI; kurva laju berbasis umur dari data |
 | Watch produksi | Ingest mingguan GitHub Actions/cron; integrasi alert terintegrasi GFW/RADD; notifikasi email HSSE |
-| Platform | Deploy di lingkungan TI PHE; SSO/OIDC; COG privat + TiTiler bertanda tangan; MVT; `REVOKE` audit log; PWA |
+| Platform | Deploy di lingkungan TI PHE (atau Render/hosting berbayar tanpa sleep); siting dihitung ulang di server; SSO/OIDC; bucket privat + URL bertanda tangan; MVT; `REVOKE` audit log; PWA |
 | Integrasi | Ekspor ke dokumen PPKH/AMDAL; laporan PROPER; tautan ke perencanaan pengeboran |
+
+## Perubahan hosting gratis tanpa Railway (1 Des 2026, keputusan pengguna)
+
+| Sebelum | Sesudah | Alasan |
+|---|---|---|
+| FastAPI di Railway (berbayar ±US$5/bln) | FastAPI di **Render Free** | Gratis, login GitHub, tanpa kartu kredit |
+| TiTiler di Railway | **PMTiles statis** di Supabase Storage (dirender pipeline) | Satu layanan lebih sedikit, tanpa server tile |
+| Engine siting Python di API | Engine siting **TypeScript di Web Worker** + validasi invarian di API | Render Free hanya 0,1 CPU / 512 MB, sehingga siting di server bisa ≥ 10 detik |
+| Cache COG di disk API | COG dibaca langsung klien via HTTP range | Filesystem Render ephemeral |
+| Seed & retro memanggil engine Python | Fixture `siting_fixtures.json` dari skrip Node | Engine siting hanya ada satu (TS) |
+| — | Keepalive cron 7–9 Des + cadangan Cloudflare quick tunnel | Render tidur 15 menit, Supabase pause 7 hari |
 
 ## Keputusan orkestrator dari builder check (1 Des 2026)
 
@@ -774,5 +823,5 @@ Reviewer builder (subagen Sonnet) membaca semua dokumen dan mengajukan 12 pertan
   - NFR keamanan → 0.4, 5.3
   - NFR a11y → 5.2
   - Tidak ada celah.
-- **Konsistensi nama:** `run_siting`/`SitingResult`/`SiteOption`, `well_ledger`/`LedgerResult`, `compute`/`EconParams`, `classify_alert`, `assess`/`annual_removal`/`offset_ready_t` dipakai sama di Interfaces semua tugas.
+- **Konsistensi nama:** `runSiting`/`SitingResult`/`SiteOption` (TS; JSON snake_case di API), `well_ledger`/`LedgerResult`, `compute`/`EconParams`, `classify_alert`, `assess`/`annual_removal`/`offset_ready_t` dipakai sama di Interfaces semua tugas.
 - **Review Focus:** kelima butir punya tes di tugas pemiliknya (2.1, 1.6, 2.4, 0.5, 4.2).

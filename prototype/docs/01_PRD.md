@@ -33,7 +33,7 @@ Paper membuktikan bahwa pada sumur di lahan bervegetasi, karbon yang hilang saat
 | G2 | Setiap angka dapat ditelusuri ke sumber atau rumus | 100% KPI punya tag asal (Fakta/Estimasi/Asumsi/Demo) dan panel "Lihat perhitungan" |
 | G3 | Engine mereproduksi angka paper | Ledger mereproduksi Tabel III. Ekonomi mereproduksi Tabel V (NPV dasar Rp17,3 M; titik impas ±33 sumur) dengan toleransi pembulatan paper |
 | G4 | Lima modul paper hidup di satu alur | Baseline → Siting → Ledger → Footprint Watch → Restoration MRV terhubung lewat data, bukan halaman lepas |
-| G5 | Bisa tumbuh menjadi produk | Arsitektur B (PostGIS + FastAPI + TiTiler). Peran dan audit log nyata. Data tersimpan persisten |
+| G5 | Bisa tumbuh menjadi produk | Arsitektur B (PostGIS + FastAPI + Next.js) di hosting gratis (Vercel, Render Free, Supabase Free). Peran dan audit log nyata. Data tersimpan persisten |
 | G6 | Demo stabil di hari H | Jalur demo 5 menit (App Flow §6) lolos tiga kali berturut-turut di produksi pada 8 Des |
 
 ### 3.2 Non-tujuan (versi demo, Desember 2026)
@@ -185,7 +185,7 @@ Prioritas: **P0** = wajib untuk demo 9 Des. **P1** = target demo, boleh dipotong
 
 | Rilis | Waktu | Isi |
 |---|---|---|
-| **R0 Skeleton** | 2 Des | Web → API → DB → TiTiler live di produksi, login demo, 1 lapisan raster |
+| **R0 Skeleton** | 2 Des | Web (Vercel) → API (Render) → DB (Supabase) live di produksi, login demo, 1 lapisan raster PMTiles |
 | **R1 Demo** | 8 Des (freeze 18.00 WIB) | Semua P0 + P1 yang lolos cut list |
 | **R2 Pilot-ready** | Fase 1 (Apr–Des 2027) | Data izin/LSD resmi, model terkalibrasi 60 plot, ingest alert terjadwal, PWA, SSO, deploy di lingkungan TI PHE |
 | **R3 Integrasi** | 2028 | Hubungan ke perencanaan pengeboran, multi-wilayah, MVT tiles, laporan PROPER |
@@ -195,7 +195,7 @@ Prioritas: **P0** = wajib untuk demo 9 Des. **P1** = target demo, boleh dipotong
 - Data izin, LSD, dan koordinat sumur di demo adalah **Demo**: dibangkitkan dari aturan yang terdokumentasi (TRD §5.4), diarsir di peta, dan diberi label.
 - Nilai kelas karbon memakai FRL KLHK 2022 Tabel 7 (F-12 s.d. F-21 di `KNOWLEDGE_BASE_RISET.md`). Karbon tanah tidak dihitung, sehingga angkanya **estimasi bawah**.
 - Harga lahan pengganti LSD dan biaya konstruksi per hektare adalah **Asumsi** (belum ada sumber terverifikasi). Keduanya diekspos sebagai slider dan dicatat di register asumsi.
-- Hosting butuh akun Supabase, Railway (atau Fly.io), Vercel, Earthdata (GEDI), dan kunci OpenAI. Semuanya disiapkan pengguna (Implementation Plan §0).
+- Hosting **gratis tanpa kartu kredit dan tanpa Railway**: akun Vercel, Render, dan Supabase (semuanya login GitHub), Earthdata (opsional, GEDI), serta kunci OpenAI. Semuanya disiapkan pengguna (Implementation Plan §0). Konsekuensi paket gratis (API tidur 15 menit, CPU 0,1) ditangani di TRD §1.
 
 ## 9. Klaim yang boleh dan dilarang di UI/demo
 

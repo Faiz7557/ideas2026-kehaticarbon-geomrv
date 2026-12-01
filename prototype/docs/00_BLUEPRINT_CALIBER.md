@@ -21,7 +21,7 @@ Prototype final CALIBER 2026 (Case 3: Spare Part Intelligence). Produk: **Sparek
 ## 2. Pelajaran proses (paling mahal harganya)
 
 1. **Satu hero, satu kalimat.** Stress-test "court" 12 juri memvonis rencana awal *GUILTY 12–0* karena terlalu besar. Perbaikannya: satu hero (Shutdown Readiness), sedangkan modul lain menjadi "mesin" dan bukti di belakangnya. → KehatiCarbon: hero = **Smart Siting**.
-2. **Skeleton live lebih awal.** Skeleton Next.js yang membaca DB live dimajukan ke jam ke-4. → KehatiCarbon: M0 harus deploy end-to-end (web → API → DB → TiTiler) di hari pertama, karena stack B punya tiga layanan.
+2. **Skeleton live lebih awal.** Skeleton Next.js yang membaca DB live dimajukan ke jam ke-4. → KehatiCarbon: M0 harus deploy end-to-end (web → API → DB → PMTiles) di hari pertama, karena stack B tersebar di tiga penyedia gratis (Vercel, Render, Supabase).
 3. **Kontrak skema dikunci di awal** supaya kerja paralel tidak saling menunggu. → `05_BACKEND_SCHEMA.md` dikunci sebelum M1.
 4. **Stress test angka sebelum masuk deck/UI.** Ditemukan bug dedup (spend turun dari Rp3.144 M ke Rp1.634 M), bug `order_by_date`, dan leakage fitur. → Engine KehatiCarbon wajib lolos uji reproduksi Tabel III dan Tabel V paper.
 5. **Daftar klaim boleh/dilarang.** Contohnya: tidak menulis "akan menang", tidak menyebut rupiah absolut tanpa "pada dataset ini", tidak memakai jadwal resmi yang tidak terverifikasi. → Dibawa ke Design Brief §7.

@@ -33,7 +33,9 @@ Mulai implementasi dengan membuka Claude Code di folder `prototype/`, memilih Op
 ## Arsitektur singkat
 
 ```
-Pipeline Python (STAC Planetary Computer, OSM, KLHK) ─► COG (Supabase Storage) + PostGIS `ref`
-Next.js 16 (Vercel) ─/api rewrite─► FastAPI (Railway: engine siting/ledger/ekonomi/watch/restorasi, AI writer) ─► PostGIS `app`
-MapLibre ◄─ tile ─ TiTiler (Railway)
+Pipeline Python (STAC Planetary Computer, OSM, KLHK) ─► COG + PMTiles (Supabase Storage) + PostGIS `ref`
+Next.js 16 (Vercel) ── Web Worker siting (TS, baca COG via geotiff.js) ── MapLibre ◄─ PMTiles statis
+        └─/api rewrite─► FastAPI (Render Free: auth, alur kerja, ledger/ekonomi/watch/restorasi, AI writer) ─► PostGIS `app`
 ```
+
+Semua hosting gratis tanpa kartu kredit dan **tanpa Railway**: Vercel Hobby, Render Free, dan Supabase Free (login GitHub). Batasan paket gratis dan cadangan hari H (Cloudflare quick tunnel) dijelaskan di TRD §1.

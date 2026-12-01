@@ -1,7 +1,12 @@
 # 02 — Technical Requirement Document (TRD)
 
-**Produk:** KehatiCarbon GeoMRV · **Versi:** 1.0 (1 Des 2026) · **Turunan dari:** `01_PRD.md`
-**Arsitektur terpilih:** B — FastAPI + PostGIS + TiTiler + Next.js (keputusan pengguna, 1 Des 2026).
+**Produk:** KehatiCarbon GeoMRV · **Versi:** 1.1 (1 Des 2026) · **Turunan dari:** `01_PRD.md`
+**Arsitektur terpilih:** B — FastAPI + PostGIS + Next.js (keputusan pengguna, 1 Des 2026), di **hosting gratis tanpa Railway** (keputusan pengguna, 1 Des 2026):
+- FastAPI di **Render Free**.
+- Raster disajikan sebagai **PMTiles statis**, menggantikan TiTiler.
+- **Siting dihitung di browser** (Web Worker).
+
+Alasan: Render Free hanya 512 MB RAM / 0,1 CPU, tidur setelah 15 menit idle, dan filesystem-nya ephemeral. Hitungan berat siting tidak muat di sana.
 **Pembaca utama:** agen eksekutor (Sonnet 5.5 Medium). Setiap keputusan teknis yang tidak boleh ditebak ada di sini. Hal yang sengaja diserahkan ke eksekutor ditandai **[bebas]**.
 
 ---
@@ -9,38 +14,49 @@
 ## 1. Arsitektur
 
 ```
-                       ┌───────────────────────── Vercel ─────────────────────────┐
- Browser ── HTTPS ───► │ Next.js 16 (web)                                          │
-   │                   │  · halaman App Router, MapLibre GL, Recharts              │
-   │                   │  · rewrite /api/* ──► API_URL/* (same-origin, cookie)      │
-   │                   └──────────────────────────────┬───────────────────────────┘
-   │                                                  │ server-to-server
-   │  tile raster (publik)                            ▼
-   │            ┌──────── Railway ────────┐   ┌──────── Railway ────────┐
-   └──────────► │ TiTiler (image resmi)   │   │ FastAPI (api)            │
-                │ /cog/tiles/{z}/{x}/{y}  │   │ · auth JWT cookie        │
-                └───────────┬─────────────┘   │ · engines: siting,       │
-                            │ HTTPS range     │   ledger, economics,     │
-                            ▼                 │   restoration, watch     │
-                ┌──── Supabase Storage ────┐  │ · AI writer (OpenAI)     │
-                │ bucket `cogs` (publik)   │◄─┤ · cache COG lokal /tmp   │
-                │ bucket `evidence` (priv.)│  └───────────┬──────────────┘
-                └──────────────────────────┘              │ psycopg 3
-                                                          ▼
-                                   ┌──── Supabase Postgres 16 + PostGIS 3 ────┐
-                                   │ skema `ref` (ditulis pipeline)            │
-                                   │ skema `app` (ditulis API)                 │
-                                   └───────────────────────────────────────────┘
+                       ┌──────────────────────────── Vercel (Hobby, gratis) ─────────────────────────┐
+ Browser ── HTTPS ───► │ Next.js 16 (web)                                                             │
+   │                   │  · halaman App Router, MapLibre GL + pmtiles, Recharts                      │
+   │                   │  · Web Worker siting (TS) ◄── geotiff.js membaca jendela cost stack COG      │
+   │                   │  · rewrite /api/* ──► API_URL/* (same-origin, cookie)                        │
+   │                   └───────────────────────────────────────┬─────────────────────────────────────┘
+   │                                                           │ server-to-server
+   │ HTTPS range (PMTiles tampilan + COG cost stack)           ▼
+   │            ┌──── Supabase Storage (gratis) ────┐   ┌──── Render Free (0,1 CPU, 512 MB) ────┐
+   └──────────► │ bucket `cogs` (publik):           │   │ FastAPI (api), Docker                  │
+                │  · <aoi>/<kind>.pmtiles (tampilan)│   │ · auth JWT cookie                      │
+                │  · <aoi>/cost_stack.tif (siting)  │   │ · simpan & validasi hasil siting      │
+                │ bucket `evidence` (privat)        │◄──┤ · engines ringan: ledger, economics,   │
+                └───────────────────────────────────┘   │   restoration, watch (shapely)         │
+                                                        │ · AI writer (OpenAI)                   │
+                                                        └───────────────┬────────────────────────┘
+                                                                        │ psycopg 3
+                                                                        ▼
+                                   ┌──── Supabase Postgres 16 + PostGIS 3 (gratis) ────┐
+                                   │ skema `ref` (ditulis pipeline)                     │
+                                   │ skema `app` (ditulis API)                          │
+                                   └────────────────────────────────────────────────────┘
                  ▲
-  Pipeline Python (laptop / GitHub Actions): STAC → fitur → model → COG → upload → load `ref`
+  Pipeline Python (laptop / GitHub Actions): STAC → fitur → model → COG + PMTiles → upload → load `ref`
+  Node script (laptop): engine siting TS → fixture siting untuk seed & retrospektif
 ```
 
 **Prinsip:**
-1. **Engine = fungsi murni Python** di `api/app/engines/`. Fungsi ini tanpa I/O, sepenuhnya diuji unit, dan menjadi satu-satunya tempat rumus paper hidup.
+1. **Engine = fungsi murni tanpa I/O**, sepenuhnya diuji unit, dan menjadi satu-satunya tempat rumus paper hidup.
+   - **Python** (`api/app/engines/`): `economics`, `ledger`, `watch`, `restoration`. Semuanya ringan dan cukup untuk 0,1 CPU.
+   - **TypeScript** (`web/lib/siting/`): `siting`, karena hitungan grid ±800 ribu sel dijalankan di CPU pengguna lewat Web Worker. Mesin yang sama dipakai skrip Node untuk seed.
 2. **Browser tidak pernah bicara ke Postgres.** Semua akses data lewat FastAPI. Supabase hanya dipakai sebagai Postgres terkelola + Storage, tidak memakai Supabase Auth atau supabase-js. Dengan begitu stack mudah dipindah ke lingkungan TI PHE (fase R2).
-3. **Raster disajikan TiTiler langsung dari COG publik.** Vektor kecil (zona, opsi siting, alert) dikirim sebagai GeoJSON oleh API.
+3. **Raster tampilan = PMTiles raster statis** yang dirender pipeline sekali, dengan colormap tetap, dan dibaca MapLibre lewat protokol `pmtiles://`. **Raster analisis = COG** yang dibaca `geotiff.js` per jendela (HTTP range). Vektor kecil (zona, opsi siting, alert) dikirim sebagai GeoJSON oleh API.
 4. **AI hanya menulis.** Angka selalu dari engine (pola caliber).
 5. **Same-origin.** Next.js me-*rewrite* `/api/:path*` ke FastAPI, sehingga cookie sesi `kc_session` tetap first-party.
+6. **Kepercayaan hasil siting (R1).** Hasil siting dihitung di klien, lalu API memvalidasi invariannya sebelum menyimpan (§6.2.1). `# ponytail: klien bisa memalsukan hasil; diterima untuk demo internal R1. R2 menghitung ulang di server lingkungan TI PHE.`
+
+**Akun yang dibutuhkan (semua gratis, tanpa kartu kredit):** GitHub (sudah ada), Vercel (login GitHub), Render (login GitHub), dan Supabase (login GitHub). Earthdata opsional.
+
+**Batasan gratis yang ditangani:**
+- **Render tidur setelah 15 menit idle, dan bangun ±1 menit.** Ditangani workflow `keepalive.yml` (GitHub Actions cron tiap 10 menit, hanya aktif 7–9 Des) yang memanggil `/v1/healthz`, plus membuka app 5 menit sebelum demo.
+- **Supabase Free di-*pause* setelah 7 hari tanpa aktivitas.** Workflow yang sama juga menyentuh DB lewat `/healthz`.
+- **Cadangan hari H tanpa akun:** jalankan API di laptop dan buka *Cloudflare quick tunnel* `cloudflared tunnel --url http://localhost:8000`. Lalu ganti `API_URL` di Vercel (redeploy ±1 menit), atau jalankan web lokal juga (`npm run dev`).
 
 ## 2. Struktur repositori
 
@@ -50,8 +66,8 @@ prototype/
   .claude/agents/           # definisi subagen eksekutor/ringan/reviewer
   docs/                     # 00–06 (dokumen ini)
   infra/
-    docker-compose.yml      # postgis, titiler, api untuk lokal
-    railway/                # konfigurasi deploy api & titiler [bebas formatnya]
+    docker-compose.yml      # postgis + api untuk lokal
+    render.yaml             # blueprint Render (1 web service Docker, plan free)
   db/
     migrations/NNN_*.sql    # DDL berurutan, idempoten
     seed/*.csv|*.sql        # carbon_class, parameter, data_source, demo users
@@ -61,7 +77,8 @@ prototype/
     tests/
   api/                      # paket Python `app` (FastAPI)
     app/{main,config,db,auth,deps}.py
-    app/engines/{siting,ledger,economics,restoration,watch,units}.py
+    app/engines/{ledger,economics,restoration,watch,units}.py
+    app/siting_check.py      # validasi invarian hasil siting dari klien (§6.2.1)
     app/routers/{auth,aoi,layers,siting,proposals,wells,economics,watch,restoration,tasks,trust,ai,export}.py
     app/ai/{writer,facts,rules}.py
     tests/
@@ -71,6 +88,9 @@ prototype/
     app/login/page.tsx
     components/{map,ui,charts,...}
     lib/{api,format,i18n,status}.ts
+    lib/siting/{engine,mcp,heap,cog-window,types}.ts   # engine siting TS (§6.2)
+    workers/siting.worker.ts                           # Web Worker yang memanggil engine
+    scripts/precompute-siting.ts                       # Node: fixture siting untuk seed & retro
     tests/e2e/*.spec.ts     # Playwright
 ```
 
@@ -81,15 +101,16 @@ Batas ukuran file ±300 baris. Lebih dari itu, pecah per tanggung jawab (pelajar
 | Lapisan | Pilihan | Catatan |
 |---|---|---|
 | Web | Next.js 16 (App Router), React 19, TypeScript 5 strict, Tailwind CSS v4 | Next 16 punya perubahan besar. Eksekutor **wajib** membaca `node_modules/next/dist/docs/` sebelum menulis kode (pelajaran caliber `AGENTS.md`) |
-| Peta | `maplibre-gl` v5, basemap OpenFreeMap (`https://tiles.openfreemap.org/styles/positron`, tanpa key) + RGB Sentinel-2 dari COG sendiri | Atribusi OSM, ESA, Copernicus wajib tampil |
+| Peta | `maplibre-gl` v5 + `pmtiles` (protokol `pmtiles://`), basemap OpenFreeMap (`https://tiles.openfreemap.org/styles/positron`, tanpa key) + RGB Sentinel-2 dari PMTiles sendiri | Atribusi OSM, ESA, Copernicus wajib tampil |
+| Siting di klien | TypeScript murni + `geotiff` (geotiff.js) untuk membaca jendela COG; Web Worker; Dijkstra 8-arah dengan binary heap sendiri (`lib/siting/heap.ts`) | Tanpa dependensi grafik lain. Vitest untuk uji |
 | Grafik | `recharts` 3 | Tornado, kurva payback, histogram |
 | UI primitif | `@radix-ui/react-{popover,tooltip,dialog,slider,tabs}`, `lucide-react` | Pakai ulang pola caliber |
 | Font | Plus Jakarta Sans (UI) + JetBrains Mono (angka/kode) via `next/font/google` | Angka tabular |
 | API | Python 3.12, FastAPI ≥0.115, Pydantic v2, `psycopg[binary,pool]` 3, `PyJWT`, `httpx` | Sinkron. Tanpa ORM; SQL eksplisit di `routers/*`, cukup untuk ±30 query |
-| Geo (API) | `numpy`, `rasterio`, `scikit-image` (`graph.MCP_Geometric`), `shapely` 2, `pyproj`, `scipy.ndimage` | |
-| Raster server | `ghcr.io/developmentseed/titiler:latest` (tag dipin saat deploy) | Endpoint `/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=...` |
+| Geo (API) | `shapely` 2, `pyproj` saja | Ringan untuk Render Free (512 MB). **Tanpa** rasterio/scikit-image di API |
+| Hosting | Vercel Hobby (web), **Render Free** (api, Docker, `infra/render.yaml`), Supabase Free (DB + Storage) | Semua gratis dan tanpa kartu kredit. Tidak memakai Railway dan TiTiler |
 | DB | Supabase Postgres 16 + PostGIS 3 | Ekstensi `postgis`, `pgcrypto` |
-| Pipeline | `pystac-client`, `planetary-computer`, `odc-stac` atau `stackstac` **[bebas]**, `rioxarray`, `rasterio`, `geopandas`, `quantile-forest`, `scikit-learn`, `osmnx` | |
+| Pipeline | `pystac-client`, `planetary-computer`, `odc-stac` atau `stackstac` **[bebas]**, `rioxarray`, `rasterio`, `rio-cogeo`, `rio-pmtiles`, `geopandas`, `quantile-forest`, `scikit-learn`, `osmnx` | PMTiles raster dirender dari COG RGB(A) yang sudah diberi colormap |
 | AI | OpenAI Chat Completions (pola `lib/ai.ts` caliber), model dari env `OPENAI_MODEL` | Tanpa key → template |
 | Tes | `pytest` (api, pipeline), Vitest (util web), Playwright (E2E jalur demo) | |
 | CI | GitHub Actions: lint + test api/pipeline/web; job terjadwal `watch` (P2) | |
@@ -103,11 +124,10 @@ Semua rahasia masuk environment variables dan **tidak pernah di-commit**. Contoh
 | `DATABASE_URL` | api, pipeline | String koneksi Supabase (pooler, `sslmode=require`) |
 | `JWT_SECRET` | api | ≥32 byte acak |
 | `DEMO_PASSWORD` | api (seed) | Satu kata sandi untuk 5 akun demo |
-| `COG_BASE_URL` | api, web, pipeline | `https://<proj>.supabase.co/storage/v1/object/public/cogs` |
-| `SUPABASE_SERVICE_KEY` | pipeline (upload), api (bucket evidence) | Hanya di server |
-| `TITILER_URL` | web | URL publik TiTiler |
-| `API_URL` | web (rewrite) | URL publik FastAPI |
-| `OPENAI_API_KEY`, `OPENAI_MODEL` (default sama dengan caliber: `gpt-6-luna`), `OPENAI_HOURLY_CAP` (default 300) | api | Diisi pengguna di dashboard Railway. **Jangan ditempel ke chat atau repo** |
+| `COG_BASE_URL` / `NEXT_PUBLIC_COG_BASE_URL` | pipeline, web | `https://<proj>.supabase.co/storage/v1/object/public/cogs` (PMTiles + COG) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | pipeline (upload), api (bucket evidence) | Hanya di server |
+| `API_URL` | web (rewrite) | URL publik FastAPI di Render (`https://<svc>.onrender.com`) |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` (default sama dengan caliber: `gpt-6-luna`), `OPENAI_HOURLY_CAP` (default 300) | api | Diisi pengguna di dashboard Render (Environment). **Jangan ditempel ke chat atau repo** |
 | `EARTHDATA_TOKEN` | pipeline (opsional, GEDI) | |
 | `CORS_ORIGINS` | api | Domain Vercel (untuk akses langsung saat debug) |
 
@@ -154,7 +174,7 @@ CLI: `python -m kcpipe <step> --aoi bjn|blr|all`. Setiap step idempoten dan menu
 | `carbon` | Peta kelas karbon FRL (aturan §5.5) → `carbon_tc_ha` dan `co2_loss_t_ha` = (C_k − C_pad) × 44/12 |
 | `cost` | Cost stack multiband (§6.1), 20 m, float32 |
 | `watch` | Deteksi perubahan S1 (§6.5) → `ref.change_candidate` |
-| `export` | Semua raster → COG (`rio cogeo`, deflate, overview) → upload ke bucket `cogs/<aoi>/<kind>.tif` |
+| `export` | (a) Raster analisis `cost_stack` → COG (`rio cogeo`, deflate, blok 256, **tanpa** overview wajib) → `cogs/<aoi>/cost_stack-<version>.tif`. (b) Raster tampilan (`s2_rgb`, `landcover`, `carbon_tc_ha`, `agb_p50`, `agb_width`, `bio_index`, `cost_preview_rp_ha`) → diberi colormap Design Brief §5.2 menjadi RGBA → `rio pmtiles` (zoom 8–15, PNG) → `cogs/<aoi>/<kind>-<version>.pmtiles`. Nilai mentah per piksel untuk inspektor diambil klien dari COG kecil `cogs/<aoi>/inspect-<version>.tif` (band: class_id, carbon_tc_ha, agb_p05, agb_p50, agb_p95) |
 | `load` | Upsert `ref.raster_layer`, `ref.zone`, `ref.road`, `ref.validation_run`, `ref.data_source` |
 
 ### 5.4 Aturan data Demo (harus deterministik, `seed=2026`)
@@ -191,7 +211,7 @@ CLI: `python -m kcpipe <step> --aoi bjn|blr|all`. Setiap step idempoten dan menu
 
 ## 6. Engine (spesifikasi rumus)
 
-Semua engine ada di `api/app/engines/`, berupa fungsi murni dengan masukan dan keluaran dataclass/Pydantic. Satuan dinyatakan di nama field (`_ha`, `_t`, `_rp`, `_m`).
+Engine Python ada di `api/app/engines/`, sedangkan engine siting TypeScript ada di `web/lib/siting/` (§1 prinsip 1). Semuanya fungsi murni dengan masukan dan keluaran bertipe (dataclass/Pydantic atau type TS). Satuan dinyatakan di nama field (`_ha`, `_t`, `_rp`, `_m`).
 
 ### 6.1 Permukaan biaya (Persamaan 3)
 
@@ -246,7 +266,14 @@ Harga diterapkan di API saat run, sehingga slider harga tidak memerlukan pipelin
 
 **§6.1.1 Indeks biodiversitas (Estimasi):** `I_b = 0,6 · nat(kelas) + 0,4 · frac_tree_500m`. Nilai `nat`: tree 0,8; shrub 0,6; wetland 0,7; grass 0,3; crop 0,2; bare 0,05; built 0. `frac_tree_500m` adalah proporsi sel tree cover dalam jendela 500 m. Label Estimasi, dengan catatan "proksi; H' plot Kehati dipakai untuk kalibrasi Fase 1".
 
-### 6.2 Smart Siting (`engines/siting.py`)
+### 6.2 Smart Siting (`web/lib/siting/engine.ts`, dijalankan di Web Worker)
+
+Algoritma di bawah tetap sama dan hanya dipindah ke TypeScript (nama field camelCase di TS, snake_case di JSON API):
+- `cog-window.ts` membaca jendela 8 band cost stack dengan `geotiff.js` (`fromUrl(...).readRasters({window})`). Cache jendela per AOI disimpan di memori worker.
+- `mcp.ts` adalah Dijkstra 8-tetangga di grid, dengan biaya langkah diagonal ×√2, setara `MCP_Geometric`, plus traceback.
+- Integral image untuk jumlah footprint, dan max-filter untuk mask terlarang.
+- Harga diambil dari `GET /v1/params` (cache halaman).
+- Proyeksi UTM 49S ↔ 4326 memakai `proj4`, satu-satunya dependensi tambahan.
 
 Masukan `SitingParams`:
 - `target_lonlat`
@@ -260,11 +287,11 @@ Masukan `SitingParams`:
 - `diesel_t` (float, dari `solar_l_hari · durasi_bor_hari · ef_solar_t_l`; sama untuk semua opsi)
 
 Algoritma:
-1. Baca jendela cost stack dengan radius `reach_m + road_search_m` di sekitar target (rasterio window dari cache lokal). Jendela di tepi raster di-*clip*. Target di luar AOI ditolak router dengan 422.
+1. Baca jendela cost stack dengan radius `reach_m + road_search_m` di sekitar target (`readCostWindow` via geotiff.js, HTTP range ke COG publik; cache di memori worker). Jendela di tepi raster di-*clip*. Target di luar AOI ditolak worker dengan error `target_outside_aoi`, dan API juga menolaknya dengan 422.
 2. Hitung `c_i` (Rp/ha) untuk setiap sel. Sel `hard_constraint` atau dengan lereng > `lereng_maks_deg` ditandai terlarang.
 3. **Kandidat *pad*:** persegi panjang `n × m` sel dengan `n = round(sqrt(pad_ha/0,04))` dan `m = round(pad_ha/0,04/n)` (2,5 ha → 8×8 = 2,56 ha; 3,5 ha → 9×10 = 3,60 ha). Luas yang dilaporkan adalah luas sel sebenarnya, dan tes memakai toleransi ±0,15 ha terhadap `pad_ha`. Pusatnya di grid langkah 5 sel (100 m) dalam lingkaran `reach_m` dari target. Biaya *pad* = jumlah `c_i · a` dalam footprint (integral image / `uniform_filter`). Kandidat gugur bila ada sel terlarang di footprint. Alasan gugur dihitung per jenis.
 4. **Jalan (aturan biaya):**
-   - `MCP_Geometric` dengan sumber = sel `road_mask`.
+   - `mcp.ts` (Dijkstra grid, setara `MCP_Geometric`) dengan sumber = sel `road_mask`.
    - Biaya melintasi sel jalan yang sudah ada = **0**, termasuk sel jalan di permukiman/air (jembatan).
    - Biaya melintasi sel lain = `c_i · (road_width_m · 20 m)/10⁴` (seluruh suku Persamaan 3, termasuk konstruksi).
    - Sel `hard_constraint` yang bukan jalan bernilai **tak hingga** (tidak boleh dilintasi). Buffer permukiman 100 m hanya berlaku untuk *pad*; untuk jalan baru, yang terlarang hanya sel WorldCover 50 (built-up) dan 80 (air).
@@ -285,7 +312,20 @@ Algoritma:
 8. Bila tidak ada kandidat sah: `status='no_feasible_site'` beserta hitungan alasan gugur.
 
 Keluaran `SitingResult`: `options[0..3]`, `rejected_counts`, `already_optimal`, `compute_ms`, `engine_version`.
-**Kinerja:** p95 ≤ 3 detik untuk default (jendela ±900 × 900 sel) di 1 vCPU. Cache COG disalin ke `/tmp/kc-cache` saat startup API.
+**Kinerja:** p95 ≤ 3 detik untuk default (jendela ±900 × 900 sel), diukur di laptop demo (Chrome, 4 core) **termasuk** unduh jendela COG pertama. Run berikutnya di AOI yang sama memakai cache worker.
+
+#### 6.2.1 Penyimpanan dan validasi (`api/app/siting_check.py`)
+
+Klien mengirim `POST /v1/siting/runs {target_id, params, result}`. Sebelum menyimpan, API memeriksa invarian berikut dengan shapely, tanpa raster:
+1. `engine_version` dikenal.
+2. Semua *pad* berada di dalam AOI dan dalam `reach_m` (+ setengah diagonal *pad*) dari target.
+3. `area_total_ha` ≈ luas poligon *pad* + panjang jalan × lebar /10⁴ (±5%).
+4. Jumlah `cost_components` = `cost_rp` (±0,5%).
+5. `well_debt_t − co2_loss_t` = `diesel_t` dari parameter (±0,1 t).
+6. Label K/A/B/C unik, dan rank 1 punya biaya terendah di antara A–C.
+7. *Pad* tidak beririsan dengan zona `permukiman` atau `air` di `ref.zone`.
+
+Bila salah satu gagal → 422 `siting_result_invalid` dengan daftar invarian. Kolom `siting_run.computed_by = 'client'`.
 
 ### 6.3 Well Carbon Ledger (Persamaan 4) (`engines/ledger.py`)
 
@@ -376,12 +416,13 @@ Prefix `/v1`. Web memanggilnya sebagai `/api/v1/...` lewat rewrite. JSON memakai
 | `POST /auth/logout`, `GET /auth/me` | semua | |
 | `POST /auth/switch` {role} | semua (hanya demo) | Ganti ke akun demo peran lain |
 | `GET /aoi`, `GET /aoi/{id}` | semua | Batas, bbox, statistik ringkas |
-| `GET /layers?aoi=` | semua | Daftar `ref.raster_layer` + URL tile TiTiler siap pakai (rescale, colormap) |
+| `GET /layers?aoi=` | semua | Daftar `ref.raster_layer`: URL `pmtiles://...` untuk tampilan, URL COG `cost_stack` dan `inspect`, legenda, dan provenance |
+| `GET /params` | semua | `ref.parameter` + `ref.carbon_class` (untuk engine siting di klien) |
 | `GET /zones?aoi=&kind=` | semua | GeoJSON FeatureCollection |
-| `GET /point?aoi=&lon=&lat=` | semua | Nilai piksel: kelas, tC/ha, AGB P5/P50/P95, zona |
+| `GET /zones/at?aoi=&lon=&lat=` | semua | Zona di titik (nilai piksel dibaca klien dari COG `inspect`) |
 | `GET /targets?aoi=` | semua | Target sumur (demo + buatan pengguna) |
 | `POST /targets` | perencana | Buat target dari klik peta |
-| `POST /siting/runs` {target_id, params} | perencana, lahan, manajer | Jalankan engine, simpan run + opsi, kembalikan `SitingResult` |
+| `POST /siting/runs` {target_id, params, result} | perencana, lahan, manajer | Validasi invarian §6.2.1, simpan run + opsi, lalu kembalikan `{run_id}` + delta |
 | `GET /siting/runs/{id}` | semua | |
 | `POST /proposals` {run_id, option_rank, note} | perencana | Buat proposal state `land_review` + tugas |
 | `POST /proposals/{id}/transition` {to, note} | sesuai matriks App Flow §4.1 | 409 bila transisi tidak sah |
@@ -397,7 +438,7 @@ Prefix `/v1`. Web memanggilnya sebagai `/api/v1/...` lewat rewrite. JSON memakai
 | `GET /retro` | semua | Hasil retrospektif |
 | `POST /ai/siting-brief` {run_id, lang} · `POST /ai/memo` {params, lang} | semua | `{text, source: "openai"|"template"}` |
 | `GET /export/siting/{run_id}.geojson` · `.csv` · `GET /export/ledger.csv` | semua | |
-| `GET /healthz` | publik | Cek DB + cache COG |
+| `GET /healthz` | publik | Cek DB (`select 1`). Dipanggil workflow keepalive |
 
 **Error:** format `{"error": {"code": "...", "message_id": "...", "message_en": "..."}}`. Kode: 400 validasi, 401, 403 peran, 404, 409 transisi, 422 Pydantic, 503 engine timeout (> 10 detik).
 
@@ -417,7 +458,9 @@ Port pola caliber `lib/ai.ts`:
 - **Data:** server components memanggil API lewat `lib/api.ts` (fetch ke `API_URL` dengan meneruskan cookie). Interaksi (slider, run siting) memakai client components dengan fetch ke `/api/v1/...`. Tidak memakai pustaka state global. `useState` + URL search params cukup **[bebas]**.
 - **Peta:** satu komponen `components/map/geo-map.tsx` (client, `dynamic(..., {ssr:false})`).
   - Prop: `layers`, `zones`, `features`, `onPick`.
-  - Lapisan raster = source `raster` dengan tile TiTiler. Lapisan Demo memakai pola arsiran (fill-pattern).
+  - Lapisan raster = source `raster` dengan URL `pmtiles://<COG_BASE_URL>/<aoi>/<kind>-<version>.pmtiles`. `maplibregl.addProtocol('pmtiles', ...)` dipanggil sekali di root. Lapisan Demo memakai pola arsiran (fill-pattern).
+  - Inspektor piksel membaca COG `inspect` dengan `geotiff.js` (satu piksel per klik).
+- **Siting:** `workers/siting.worker.ts` menerima `{aoi, targetLonLat, params, prices, classTable}`, memuat jendela COG, menjalankan `runSiting`, lalu mengembalikan `SitingResult` (geometri sudah 4326). Halaman lalu POST hasilnya ke API.
 - **Format angka:** `lib/format.ts` adalah satu-satunya tempat format. ID: `Rp1,2 miliar`, `Rp350 juta`, `1.234,5`. EN: `Rp 1.2 B`, `Rp 350 M`, `1,234.5`.
 - **i18n:** `t(id, en)` seperti caliber, dengan bahasa dari cookie `kc_lang` (default `id`).
 - **Status:** `lib/status.ts` memetakan status domain ke warna + ikon + kata (Design Brief §3).
@@ -428,17 +471,18 @@ Port pola caliber `lib/ai.ts`:
 |---|---|
 | Kinerja | Siting p95 ≤ 3 detik; `/economics/compute` ≤ 100 ms; peta first paint ≤ 2,5 detik di broadband; JS halaman Siting ≤ 350 KB gz di luar MapLibre |
 | Keamanan | Sesi httpOnly. Hash kata sandi `hashlib.scrypt` (n=2¹⁴, r=8, p=1) + salt. Otorisasi per peran di setiap router (`deps.require_role`). SQL hanya parameterized. Upload dibatasi CSV/JPG/PNG ≤ 10 MB dan disimpan di bucket privat dengan URL bertanda tangan 1 jam. Rate limit login 10/menit/IP. `SUPABASE_SERVICE_KEY` tidak pernah ke browser |
-| Data rahasia (R2) | Koordinat sumur asli hanya di lingkungan TI PHE; COG bucket privat + TiTiler bertanda tangan |
+| Data rahasia (R2) | Koordinat sumur asli hanya di lingkungan TI PHE; bucket privat dengan URL bertanda tangan; siting dihitung ulang di server |
+| Hosting gratis | Render Free tidur 15 menit → keepalive cron 7–9 Des + buka app 5 menit sebelum demo. Supabase Free pause 7 hari → keepalive yang sama. Filesystem Render ephemeral → API tidak menyimpan apa pun di disk (bukti restorasi langsung ke bucket `evidence`). Cadangan: Cloudflare quick tunnel dari laptop (§1) |
 | Aksesibilitas | WCAG 2.2 AA: kontras ≥ 4,5:1, fokus terlihat, status tidak hanya warna, peta punya alternatif tabel, target sentuh ≥ 44 px |
 | Keandalan demo | `/healthz` dipantau. Snapshot DB demo bisa di-reset lewat `POST /admin/reset-demo` (admin). Video cadangan jalur demo direkam 8 Des |
 | Observabilitas | Log JSON terstruktur (request id, durasi, peran). `compute_ms` disimpan per run siting |
-| Portabilitas | Docker untuk api dan titiler. SQL migrasi murni tanpa fitur khusus Supabase, supaya bisa dipindah ke Postgres/PostGIS di TI PHE |
+| Portabilitas | Docker untuk api. SQL migrasi murni tanpa fitur khusus Supabase, supaya bisa dipindah ke Postgres/PostGIS di TI PHE |
 
 ## 11. Pengujian
 
 | Lapisan | Wajib |
 |---|---|
-| Engine | Uji reproduksi Tabel III/V dan tornado (§6.3–6.4). Siting di raster sintetis dengan optimum yang diketahui. Klasifikasi alert. Aturan offset wajib/sukarela |
+| Engine | Uji reproduksi Tabel III/V dan tornado (§6.3–6.4, pytest). Siting di raster sintetis (Vitest, `web/lib/siting/*.test.ts`), serta validator invarian §6.2.1 (pytest) dengan optimum yang diketahui. Klasifikasi alert. Aturan offset wajib/sukarela |
 | Pipeline | Aturan kelas karbon §5.5 (tabel kebenaran). Determinisme data Demo (seed). Ekspor COG valid (`rio cogeo validate`) |
 | API | Matriks otorisasi peran × endpoint tulis. Transisi proposal sah/tidak sah. Fallback AI tanpa key |
 | E2E (Playwright, terhadap produksi) | Jalur demo App Flow §6 dari login sampai Retrospektif. Dijalankan 3× pada 8 Des |

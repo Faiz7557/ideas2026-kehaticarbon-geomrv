@@ -62,8 +62,8 @@ Pertanyaan untuk orkestrator: <tidak ada | daftar>
 
 | Gerbang | Lulus bila |
 |---|---|
-| **G0 Skeleton** (2 Des) | Produksi: `/login` → masuk → shell tampil. `GET /api/v1/healthz` = ok (DB + cache). Satu tile COG tampil di peta. CI hijau |
-| **G1 Data & engine** (4 Des) | Tes reproduksi Tabel III, Tabel V, tornado, dan titik impas hijau. COG kedua AOI valid (`rio cogeo validate`). Siting pada AOI nyata ≤ 3 detik lokal |
+| **G0 Skeleton** (2 Des) | Produksi: `/login` → masuk → shell tampil. `GET /api/v1/healthz` = ok (DB). Satu lapisan PMTiles tampil di peta. Worker membaca satu jendela COG dari Supabase (CORS ok). CI hijau |
+| **G1 Data & engine** (4 Des) | Tes reproduksi Tabel III, Tabel V, tornado, dan titik impas hijau. COG kedua AOI valid (`rio cogeo validate`) dan PMTiles terbuka di MapLibre. Siting TS pada AOI nyata ≤ 3 detik di browser laptop demo |
 | **G2 Hero** (5 Des) | Jalur demo 0:00–2:30 berjalan di produksi. Matriks transisi proposal teruji |
 | **G3 Bukti** (6 Des) | Ledger, Ekonomi, Cek Data, dan Retro tampil dengan angka API dan tag asal |
 | **G4 Kepatuhan & AI** (7 Des) | Watch + simulasi, Restorasi + aturan offset, AI dengan fallback template, toggle EN |
@@ -71,13 +71,13 @@ Pertanyaan untuk orkestrator: <tidak ada | daftar>
 
 Gerbang gagal → orkestrator menjalankan **cut list** (Implementation Plan §Cut list), bukan menunda gerbang.
 
-**Fallback lokal:** bila akun hosting (Plan §0) belum siap sampai 2 Des 12.00 WIB, G0–G4 boleh dinilai di lingkungan lokal (`docker compose` + COG di `pipeline/out`, TiTiler membaca `/data`). Deploy produksi lalu menjadi tugas pertama setelah akun siap. **G5 tetap wajib di produksi.**
+**Fallback lokal:** bila akun hosting (Plan §0) belum siap sampai 2 Des 12.00 WIB, G0–G4 boleh dinilai di lingkungan lokal (`docker compose` untuk DB + API, PMTiles/COG disajikan dari `pipeline/out` via `npx serve --cors`). Deploy produksi lalu menjadi tugas pertama setelah akun siap. **G5 tetap wajib di produksi.**
 
 **Root git** adalah folder induk `prototype/` (repo `ideas2026-kehaticarbon-geomrv`). Workflow CI berada di `.github/workflows/` di root itu, dengan `working-directory: prototype/...`.
 
 ## 6. Paralelisme dan kepemilikan file
 
-- Lane yang boleh jalan paralel di M1: **Data** (`pipeline/**`) dan **Engine** (`api/app/engines/**`, `api/tests/engines/**`). Keduanya tidak berbagi file.
+- Lane yang boleh jalan paralel di M1: **Data** (`pipeline/**`) dan **Engine** (`api/app/engines/**`, `api/tests/engines/**`, `web/lib/siting/**`). Keduanya tidak berbagi file.
 - Di M2–M4, satu halaman web = satu kartu. Komponen bersama (`web/components/ui/**`, `web/lib/**`) hanya diubah oleh kartu yang mencantumkannya.
 - Paralel memakai `isolation: "worktree"` per subagen. Orkestrator yang merge ke `main`.
 - Migrasi DB bernomor dan hanya dibuat oleh kartu yang mencantumkannya. Dua kartu tidak pernah membuat nomor yang sama.

@@ -32,7 +32,7 @@ DO $$ BEGIN
   CREATE TYPE zone_kind AS ENUM ('kawasan_hutan','lsd','permukiman','air','bank_kehati');
   CREATE TYPE permit_kind AS ENUM ('ppkh','kkpr');
   CREATE TYPE raster_kind AS ENUM ('s2_rgb','landcover','carbon_tc_ha','co2_loss_t_ha','agb_p05','agb_p50','agb_p95',
-                                   'agb_width','bio_index','slope_deg','cost_stack','cost_preview_rp_ha');
+                                   'agb_width','bio_index','slope_deg','cost_stack','cost_preview_rp_ha','inspect');
   CREATE TYPE proposal_state AS ENUM ('draft','land_review','hsse_review','mgmt_review','approved','rejected');
   CREATE TYPE well_status AS ENUM ('planned','drilling','completed','restored');
   CREATE TYPE alert_source AS ENUM ('s1_change','gfw_integrated','demo');
@@ -76,11 +76,12 @@ CREATE TABLE IF NOT EXISTS ref.raster_layer (
   aoi_id        text NOT NULL REFERENCES ref.aoi(id),
   kind          raster_kind NOT NULL,
   version       text NOT NULL,                    -- 'v0-2026-12-02'
-  cog_url       text NOT NULL,                    -- URL publik bucket cogs
+  format        text NOT NULL CHECK (format IN ('pmtiles','cog')),  -- pmtiles = tampilan; cog = analisis (cost_stack, inspect)
+  url           text NOT NULL,                    -- URL publik bucket cogs
   res_m         numeric NOT NULL,
   units         text NOT NULL,                    -- 'tC/ha', 'Rp/ha', '-'
   bands         jsonb NOT NULL DEFAULT '[]',      -- cost_stack (kontrak TRD §6.1): ["in_forest","in_lsd","co2_loss_t_ha","bio_index","slope_deg","hard_constraint","road_mask","class_id"]
-  render        jsonb NOT NULL DEFAULT '{}',      -- {"rescale":"0,110","colormap_name":"...","bidx":[1]} untuk TiTiler
+  legend        jsonb NOT NULL DEFAULT '{}',      -- {"stops":[[0,"#F5F1E3"],[110,"#1D5C3C"]],"labels_id":[...],"labels_en":[...]} (colormap sudah dibakar ke PMTiles)
   source_ids    text[] NOT NULL DEFAULT '{}',
   provenance    provenance NOT NULL,
   is_active     boolean NOT NULL DEFAULT true,
@@ -217,6 +218,7 @@ CREATE TABLE IF NOT EXISTS app.siting_run (
   already_optimal boolean NOT NULL DEFAULT false,
   rejected_counts jsonb NOT NULL DEFAULT '{}',    -- {"permukiman":280,"air":32,"lereng":0,"luar_aoi":0}
   carbon_source text NOT NULL CHECK (carbon_source IN ('frl_class','model_v0')),
+  computed_by   text NOT NULL DEFAULT 'client' CHECK (computed_by IN ('client','server','precompute')),
   engine_version text NOT NULL,
   compute_ms    int NOT NULL,
   created_by    uuid NOT NULL REFERENCES app.app_user(id),
@@ -377,7 +379,7 @@ CREATE INDEX IF NOT EXISTS ix_activity_entity ON app.activity(entity, entity_id,
 | `db/seed/012_data_source.sql` | Sumber TRD §5.2 | Haiku |
 | `db/seed/013_kehati_inventory.sql` | Tabel II paper: Jombang (938 pohon/82 jenis + 1.954 pancang/126 jenis; H' 3,66; 2,0 → ≥59 kg C/pohon; 1,9 → ≥55,4 t), Blitar (220 pohon/56 jenis; H' 3,36; 2,3 → 93; 0,5 → 20,4 t) | Haiku |
 | `db/seed/020_demo_users.py` | 5 akun demo + admin; hash dari `DEMO_PASSWORD` | Sonnet |
-| `db/seed/030_demo_state.py` | Setelah pipeline (memanggil engine siting): (a) 1 sumur `drilling` di `blr` dari opsi A target `T-04` + `app.permit` PPKH demo (tepi ≤ 50 m dari kawasan hutan, TRD §5.4); (b) 1 sumur `drilling` di `bjn` dari opsi A `T-03` + izin KKPR demo; (c) 2 situs restorasi di poligon `bank_kehati` `blr`: 1 wajib tertaut sumur (a), status `passed`, dan 1 sukarela `passed` (belum `verified`), masing-masing dengan 1 event lolos; (d) 1 alert `pantau` di dalam izin (a); (e) **1 proposal `mgmt_review`** untuk opsi A target `T-02` (`bjn`) beserta tugas manajer, untuk langkah setujui di demo. Dipakai juga oleh `POST /admin/reset-demo` | Sonnet |
+| `db/seed/030_demo_state.py` | Setelah pipeline, memakai hasil siting dari `db/seed/siting_fixtures.json` (dibuat `web/scripts/precompute-siting.ts`, `computed_by=precompute`): (a) 1 sumur `drilling` di `blr` dari opsi A target `T-04` + `app.permit` PPKH demo (tepi ≤ 50 m dari kawasan hutan, TRD §5.4); (b) 1 sumur `drilling` di `bjn` dari opsi A `T-03` + izin KKPR demo; (c) 2 situs restorasi di poligon `bank_kehati` `blr`: 1 wajib tertaut sumur (a), status `passed`, dan 1 sukarela `passed` (belum `verified`), masing-masing dengan 1 event lolos; (d) 1 alert `pantau` di dalam izin (a); (e) **1 proposal `mgmt_review`** untuk opsi A target `T-02` (`bjn`) beserta tugas manajer, untuk langkah setujui di demo. Dipakai juga oleh `POST /admin/reset-demo` | Sonnet |
 
 **Reset demo** = `TRUNCATE app.proposal, app.siting_run, app.well, app.permit, app.alert, app.restoration_site, app.monitoring_event, app.task, app.activity CASCADE` (pengguna dan target dipertahankan), lalu jalankan `030_demo_state.py`.
 
@@ -386,7 +388,7 @@ CREATE INDEX IF NOT EXISTS ix_activity_entity ON app.activity(entity, entity_id,
 | Kebutuhan | Kueri inti |
 |---|---|
 | Zona sebagai GeoJSON | `SELECT json_build_object('type','FeatureCollection','features',json_agg(ST_AsGeoJSON(z.*)::json)) FROM ref.zone z WHERE aoi_id=%s AND kind = ANY(%s)` |
-| Nilai titik | Zona: `ST_Intersects(geom, ST_SetSRID(ST_Point(%s,%s),4326))`. Raster dibaca rasterio di API dari cache COG |
+| Zona di titik | `ST_Intersects(geom, ST_SetSRID(ST_Point(%s,%s),4326))`. Nilai raster dibaca klien dari COG `inspect` |
 | Klasifikasi alert | Ambil geometri `app.permit` (sumur terkait) dan `ref.zone` `kawasan_hutan`, lalu `classify_alert` di engine (shapely, EPSG:32749) |
 | Ledger daftar | `app.well` + serapan situs tertaut (engine menghitung; SQL hanya mengambil baris) |
 | Tugas saya | `WHERE assignee_role = :role AND state='open' ORDER BY due_on NULLS LAST, created_at` |
@@ -402,4 +404,5 @@ CREATE INDEX IF NOT EXISTS ix_activity_entity ON app.activity(entity, entity_id,
 ## Changelog
 
 - 1.0 (1 Des 2026): versi awal.
+- 1.2 (1 Des 2026, hosting gratis tanpa Railway): `raster_layer.format`, `url`, dan `legend` menggantikan `cog_url` dan `render` (TiTiler dihapus, diganti PMTiles); `siting_run.computed_by` (siting dihitung di klien atau precompute). Seed 030 membaca fixture `db/seed/siting_fixtures.json` hasil `web/scripts/precompute-siting.ts`.
 - 1.1 (1 Des 2026, setelah builder check): `app.permit` menggantikan zona izin di `ref.zone`; `carbon_class.code`; `siting_option.label` dan `well_debt_t`; seed 030 mendapat proposal `mgmt_review` dan sumur `blr` di tepi hutan. Dikunci untuk M1.
